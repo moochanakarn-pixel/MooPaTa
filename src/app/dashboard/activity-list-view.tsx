@@ -46,6 +46,16 @@ function sortValue(a: ActivityRow, key: SortKey): number {
   }
 }
 
+// How many cards show by default before "show more" — found via a live
+// audit that an active account's homepage (all 50 fetched rows rendered as
+// cards, no limit at all) scrolled to ~7.7 phone-screens tall, nearly all
+// of it this list, burying the collapsible stats section below it. Table
+// view is left unlimited (its own comment already explains why: it exists
+// specifically for eyeballing a trend across many days at once — capping
+// it would defeat that purpose, and its rows are compact enough that even
+// 50 of them aren't the same kind of scroll-wall cards are).
+const DEFAULT_VISIBLE_CARDS = 8;
+
 // Toggles between the original card list (best for scanning/tapping on
 // mobile) and a sortable comparison table (best for eyeballing a trend
 // across many days/activities at once) — same underlying rows either way.
@@ -54,6 +64,7 @@ export function ActivityListView({ activities, unit }: { activities: ActivityRow
   const [view, setView] = useState<"cards" | "table">("cards");
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [showAllCards, setShowAllCards] = useState(false);
 
   // elevationGainM only ever exists on legacy provider:STRAVA activities
   // (Strava sync is fully removed — nothing writes this field anymore, not
@@ -100,7 +111,7 @@ export function ActivityListView({ activities, unit }: { activities: ActivityRow
 
       {view === "cards" ? (
         <ul className="space-y-2">
-          {activities.map((a) => {
+          {(showAllCards ? activities : activities.slice(0, DEFAULT_VISIBLE_CARDS)).map((a) => {
             const color = activityColor(a.type);
             return (
               <li key={a.id}>
@@ -126,7 +137,16 @@ export function ActivityListView({ activities, unit }: { activities: ActivityRow
             );
           })}
         </ul>
-      ) : (
+      ) : null}
+      {view === "cards" && activities.length > DEFAULT_VISIBLE_CARDS && (
+        <button
+          onClick={() => setShowAllCards((v) => !v)}
+          className="mt-3 w-full rounded-xl border border-neutral-800 py-2.5 text-center text-sm text-neutral-400 transition hover:border-neutral-700 hover:text-neutral-200"
+        >
+          {showAllCards ? t("showFewer") : t("showMore", { count: activities.length - DEFAULT_VISIBLE_CARDS })}
+        </button>
+      )}
+      {view === "table" && (
         <div className="overflow-x-auto rounded-2xl border border-neutral-800/80 bg-neutral-900/40">
           <table className="w-full min-w-[680px] text-sm">
             <thead>

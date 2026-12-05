@@ -102,6 +102,8 @@
       "cards": "Cards",
       "table": "Compare table",
       "activity": "Activity",
+      "showMore": "Show {count} more",
+      "showFewer": "Show fewer",
       "sort": {
         "date": "Date",
         "distance": "Distance",
