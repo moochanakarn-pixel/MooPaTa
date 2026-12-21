@@ -1026,8 +1026,10 @@
     "dateYesterday": "Yesterday",
     "dateCustom": "Pick a date",
     "fieldsTitle": "What to show",
-    "fieldsHint": "Drag the handle to reorder, tap the switch to turn a field on/off",
+    "fieldsHint": "Tap the arrows to reorder, tap the switch to turn a field on/off",
     "toggleAriaLabel": "Show {label}",
+    "moveUpAriaLabel": "Move {label} up",
+    "moveDownAriaLabel": "Move {label} down",
     "previewTitle": "Preview",
     "previewAlt": "Summary card preview",
     "selectAtLeastOne": "Select at least 1 field before creating an image"

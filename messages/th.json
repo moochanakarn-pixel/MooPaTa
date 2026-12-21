@@ -1026,8 +1026,10 @@
     "dateYesterday": "เมื่อวาน",
     "dateCustom": "เลือกวันที่",
     "fieldsTitle": "ข้อมูลที่จะแสดง",
-    "fieldsHint": "ลากที่จุดซ้ายเพื่อจัดลำดับ กดสวิตช์เพื่อเปิด/ปิดรายการ",
+    "fieldsHint": "กดลูกศรเพื่อจัดลำดับ กดสวิตช์เพื่อเปิด/ปิดรายการ",
     "toggleAriaLabel": "แสดง{label}",
+    "moveUpAriaLabel": "เลื่อน{label}ขึ้น",
+    "moveDownAriaLabel": "เลื่อน{label}ลง",
     "previewTitle": "ตัวอย่าง",
     "previewAlt": "ตัวอย่างการ์ดสรุปผล",
     "selectAtLeastOne": "เลือกข้อมูลอย่างน้อย 1 อย่างก่อนสร้างรูป"

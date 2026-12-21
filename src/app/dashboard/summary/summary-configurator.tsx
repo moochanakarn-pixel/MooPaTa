@@ -87,7 +87,6 @@ export function SummaryConfigurator({ defaultLang = "th" }: { defaultLang?: Lang
   const [dateMode, setDateMode] = useState<"today" | "yesterday" | "custom">("today");
   const [customDate, setCustomDate] = useState(todayKey());
   const [fields, setFields] = useState<FieldOption[]>(DEFAULT_FIELDS);
-  const [dragSrc, setDragSrc] = useState<number | null>(null);
   const [lang, setLang] = useState<Lang>(defaultLang);
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -298,26 +297,43 @@ export function SummaryConfigurator({ defaultLang = "th" }: { defaultLang?: Lang
             return (
             <li
               key={f.id}
-              draggable
-              onDragStart={() => setDragSrc(i)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (dragSrc !== null) reorder(dragSrc, i);
-                setDragSrc(null);
-              }}
               className={`flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 transition ${
                 f.enabled ? "" : "opacity-40"
               }`}
             >
-              <svg viewBox="0 0 10 16" fill="currentColor" className="h-4 w-2.5 flex-none cursor-grab text-neutral-600">
-                <circle cx="2" cy="2" r="1.4" />
-                <circle cx="8" cy="2" r="1.4" />
-                <circle cx="2" cy="8" r="1.4" />
-                <circle cx="8" cy="8" r="1.4" />
-                <circle cx="2" cy="14" r="1.4" />
-                <circle cx="8" cy="14" r="1.4" />
-              </svg>
+              {/* Up/down buttons instead of HTML5 drag-and-drop — native
+                  `draggable` only fires from mouse events, which don't exist
+                  on a touchscreen at all (no mobile browser maps a finger
+                  drag to dragstart/dragover/drop), so the old grab-handle
+                  silently did nothing on the phones this app is actually
+                  used on. Confirmed by replaying a real touch-drag gesture
+                  via CDP against the old implementation: order never
+                  changed. Buttons work identically with a mouse, a finger,
+                  or a screen reader's activate gesture. */}
+              <div className="flex flex-none flex-col gap-0.5">
+                <button
+                  type="button"
+                  aria-label={t("moveUpAriaLabel", { label })}
+                  disabled={i === 0}
+                  onClick={() => reorder(i, i - 1)}
+                  className="flex h-6 w-7 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
+                >
+                  <svg viewBox="0 0 12 8" fill="none" className="h-2.5 w-3">
+                    <path d="M1 7 6 1l5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("moveDownAriaLabel", { label })}
+                  disabled={i === fields.length - 1}
+                  onClick={() => reorder(i, i + 1)}
+                  className="flex h-6 w-7 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
+                >
+                  <svg viewBox="0 0 12 8" fill="none" className="h-2.5 w-3">
+                    <path d="M1 1 6 7l5-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
               <button
                 role="switch"
                 aria-checked={f.enabled}
