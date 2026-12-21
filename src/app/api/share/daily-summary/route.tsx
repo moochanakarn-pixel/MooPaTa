@@ -23,11 +23,59 @@ type FieldId = (typeof ALL_FIELDS)[number];
 // A day rarely has more than this many logged items in practice (3-5 meals
 // x a handful of foods each) — generous enough that real usage almost
 // never hits it, but bounded so a pathological day (or someone logging
-// every single ingredient separately) can't push this block's height past
-// what the fixed 1080x1920 canvas has room for. Same "truncate visibly,
-// never silently" rule as the activity card's MAX_LIST_SETS.
+// every single ingredient separately) can't produce an unreasonably tall
+// image (the canvas height is computed from content below, so this isn't
+// needed to prevent clipping/overlap the way MAX_LIST_SETS is for the
+// activity card — it's just a sane upper bound on how long one card's
+// worth of scrolling should be). Same "truncate visibly, never silently"
+// rule as that card's MAX_LIST_SETS either way.
 const MAX_FOOD_ITEMS = 16;
 const MEAL_ORDER = ["BREAKFAST", "LUNCH", "DINNER", "SNACK", ""] as const;
+
+// This card's blocks column was always a fixed 1080×1920 canvas, laid out
+// with justifyContent: "space-around" (see cardStyle's module comment) —
+// that only avoids overlap as long as the canvas is at least as tall as
+// the blocks' actual combined content, which was never checked. With
+// enough optional fields enabled and enough rows in each (several
+// activities, a multi-sport monthly goal, a long foodlist — see below),
+// their combined height can exceed 1920, and space-around's "extra space
+// to distribute between blocks" goes negative. Satori doesn't clip at the
+// canvas edge for that; it lays the blocks out with negative gaps, so they
+// render visibly overlapping each other instead of just running off the
+// bottom. Found by seeding a day with 4 activities + a monthly goal + an
+// active streak + a weigh-in (no foodlist even needed) and requesting all
+// fields at once — reproducible on a normally busy day, not a contrived
+// edge case.
+//
+// Same fix as the activity card's ?style=list (src/app/api/share/[id]):
+// estimate each enabled block's height ahead of render (Satori has no
+// layout-measurement API to ask after the fact) and size the canvas to
+// fit, falling back to the original fixed 1920 for the common case where
+// everything already fits comfortably. Every constant below leans generous
+// for the same reason as that file's — a little unused space at the
+// bottom is harmless, a clipped/overlapping card isn't.
+const CARD_MIN_HEIGHT = 1920;
+const OUTER_PADDING = 128; // 64 top + 64 bottom (the root div's `padding: 64`)
+const HEADER_HEIGHT = 180; // avatar/greeting row + badge pill
+const BLOCKS_MARGIN = 64; // the blocks column's own marginTop(32) + marginBottom(32)
+const BLOCK_GAP = 40; // matches the blocks column's own `gap: 40`
+const FOOTER_HEIGHT = 40; // domain line
+
+const CAL_BLOCK_HEIGHT = 420;
+const MACRO_BLOCK_HEIGHT = 260;
+const WATER_BLOCK_HEIGHT = 200;
+const EXERCISE_BASE_HEIGHT = 150;
+const EXERCISE_ROW_HEIGHT = 95; // per activity row (capped at 4 — see the "exercise" block below)
+const GOAL_BASE_HEIGHT = 150;
+const GOAL_ROW_HEIGHT = 90; // per ActivityGoal row
+const HEATMAP_BLOCK_HEIGHT = 190;
+const STREAK_BLOCK_HEIGHT = 180;
+const WEIGHT_BLOCK_HEIGHT = 180;
+const FOODLIST_BASE_HEIGHT = 150;
+const FOODLIST_MEAL_HEADER_HEIGHT = 40; // per meal-group label line
+const FOODLIST_ITEM_HEIGHT = 32; // per visible food-log line
+const FOODLIST_GROUP_GAP = 18; // matches the foodlist block's own inter-group `gap: 18`
+const FOODLIST_TRUNCATED_HEIGHT = 40; // the "+N not shown" line, only when truncated
 
 function mealLabel(t: ReturnType<typeof shareT>, key: string): string {
   switch (key) {
@@ -557,7 +605,33 @@ export async function GET(req: NextRequest) {
     },
   };
 
-  const orderedBlocks = fields.map((f) => blocks[f]).filter((b): b is { show: boolean; node: JSX.Element } => !!b && b.show);
+  const shownFieldIds = fields.filter((f) => blocks[f]?.show);
+  const orderedBlocks = shownFieldIds.map((f) => blocks[f]!);
+
+  const blockHeight: Record<FieldId, number> = {
+    cal: CAL_BLOCK_HEIGHT,
+    macro: MACRO_BLOCK_HEIGHT,
+    foodlist:
+      FOODLIST_BASE_HEIGHT +
+      mealGroups.length * FOODLIST_MEAL_HEADER_HEIGHT +
+      foodItemsShown * FOODLIST_ITEM_HEIGHT +
+      Math.max(0, mealGroups.length - 1) * FOODLIST_GROUP_GAP +
+      (foodItemsTruncated > 0 ? FOODLIST_TRUNCATED_HEIGHT : 0),
+    water: WATER_BLOCK_HEIGHT,
+    exercise: EXERCISE_BASE_HEIGHT + Math.min(activities.length, 4) * EXERCISE_ROW_HEIGHT,
+    goal: GOAL_BASE_HEIGHT + goalRows.length * GOAL_ROW_HEIGHT,
+    streak: STREAK_BLOCK_HEIGHT,
+    heatmap: HEATMAP_BLOCK_HEIGHT,
+    weight: WEIGHT_BLOCK_HEIGHT,
+  };
+  const estimatedHeight =
+    OUTER_PADDING +
+    HEADER_HEIGHT +
+    BLOCKS_MARGIN +
+    FOOTER_HEIGHT +
+    shownFieldIds.reduce((sum, f) => sum + blockHeight[f], 0) +
+    Math.max(0, shownFieldIds.length - 1) * BLOCK_GAP;
+  const cardHeight = Math.max(CARD_MIN_HEIGHT, Math.round(estimatedHeight));
 
   const image = new ImageResponse(
     (
@@ -635,7 +709,7 @@ export async function GET(req: NextRequest) {
         </div>
       </div>
     ),
-    { width: 1080, height: 1920, fonts }
+    { width: 1080, height: cardHeight, fonts }
   );
 
   const buffer = await image.arrayBuffer();

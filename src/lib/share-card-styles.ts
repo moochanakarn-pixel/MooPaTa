@@ -5,7 +5,11 @@ import type { CSSProperties } from "react";
 // route renders a stack of distinct stat "cards" spaced out with
 // justifyContent: "space-around" down the canvas; without this bordered-box
 // treatment, the same spacing just reads as text floating in empty space
-// rather than a deliberately laid-out list of cards.
+// rather than a deliberately laid-out list of cards. (daily-summary's set
+// of blocks is user-selectable and content-length can vary a lot — e.g. a
+// long foodlist — so that route also grows its canvas taller than 1920
+// when needed; see its own module comment for why space-around alone
+// wasn't safe once that height stopped matching the content's own.)
 export const cardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
