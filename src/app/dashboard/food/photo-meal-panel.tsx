@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GRAM_UNIT, MEAL_TYPE_LABEL } from "@/lib/food";
 import type { ParsedFoodRow } from "@/lib/meal-import-parse";
@@ -102,6 +102,12 @@ export function PhotoMealPanel({
     }
   }
 
+  function onFileInputChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) handlePhoto(file);
+    e.target.value = "";
+  }
+
   function updateRow(id: number, patch: Partial<EditableRow>) {
     setRows((prev) => (prev ? prev.map((r) => (r.id === id ? { ...r, ...patch } : r)) : prev));
   }
@@ -171,19 +177,17 @@ export function PhotoMealPanel({
             ถ่ายรูปอาหารที่กำลังจะกิน ระบบจะให้ AI ช่วยดูว่าเป็นอาหารอะไร ประมาณปริมาณ และคำนวณแคลอรี่/โปรตีน/คาร์บ/ไขมันให้
             (ตัวเลขเป็นค่าประมาณ ตรวจสอบและแก้ไขได้ก่อนบันทึกเสมอ)
           </p>
-          <label
-            className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-8 text-center transition hover:border-neutral-600 hover:bg-neutral-800/30 ${analyzing ? "pointer-events-none opacity-60" : ""}`}
-          >
-            {analyzing ? (
-              <>
-                <svg viewBox="0 0 24 24" className="h-6 w-6 animate-spin text-neutral-400">
-                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeOpacity="0.25" />
-                  <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-                </svg>
-                <span className="text-xs text-neutral-400">กำลังวิเคราะห์รูป...</span>
-              </>
-            ) : (
-              <>
+          {analyzing ? (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-8 text-center">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 animate-spin text-neutral-400">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeOpacity="0.25" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              </svg>
+              <span className="text-xs text-neutral-400">กำลังวิเคราะห์รูป...</span>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <label className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-6 text-center transition hover:border-neutral-600 hover:bg-neutral-800/30">
                 <svg viewBox="0 0 20 20" fill="none" className="h-6 w-6 text-neutral-500">
                   <path
                     d="M4 8a2 2 0 0 1 2-2h1.5l1-1.5h7l1 1.5H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
@@ -193,22 +197,20 @@ export function PhotoMealPanel({
                   />
                   <circle cx="12" cy="13" r="3.2" stroke="currentColor" strokeWidth="1.5" />
                 </svg>
-                <span className="text-xs text-neutral-400">แตะเพื่อถ่ายรูปอาหาร</span>
-              </>
-            )}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              disabled={analyzing}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) handlePhoto(file);
-                e.target.value = "";
-              }}
-            />
-          </label>
+                <span className="text-xs text-neutral-400">ถ่ายรูป</span>
+                <input type="file" accept="image/*" capture="environment" className="hidden" onChange={onFileInputChange} />
+              </label>
+              <label className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-6 text-center transition hover:border-neutral-600 hover:bg-neutral-800/30">
+                <svg viewBox="0 0 20 20" fill="none" className="h-6 w-6 text-neutral-500">
+                  <rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                  <circle cx="7.5" cy="8.5" r="1.4" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M5 14l3.3-3.3a1.5 1.5 0 0 1 2.1 0L15 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="text-xs text-neutral-400">เลือกจากคลังภาพ</span>
+                <input type="file" accept="image/*" className="hidden" onChange={onFileInputChange} />
+              </label>
+            </div>
+          )}
           {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
         </>
       ) : (
