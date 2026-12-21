@@ -256,6 +256,56 @@ Strava (`Activity.provider === "STRAVA"`) ยังอยู่ครบแล�
     ผ่าน UI (`confirm()` + `DELETE /api/meal-template/[id]`) ยืนยัน row หายจาก DB จริงและ UI อัปเดตทันที
     — ทดสอบทั้ง TH/EN ที่ viewport 390px ยืนยันไม่มี horizontal overflow ทั้งสองหน้า — `npx tsc --noEmit`,
     `npm run build`, `npm run test` (217 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
+- **"ถ่ายรูปอาหาร (AI)" (`PhotoMealPanel`, `src/app/dashboard/food/photo-meal-panel.tsx`) — ถ่ายรูป
+  อาหารในแอพแล้วให้ Claude vision วิเคราะห์ตรง ๆ ระบุชื่อ+ประมาณปริมาณ+คำนวณแคลอรี่/แมโครให้อัตโนมัติ** —
+  ผู้ใช้ถามว่าเอา "ai เล็กมาใส่ในแอพ" ถ่ายรูปแล้วคำนวณแคลให้ได้มั้ย — **คนละสถาปัตยกรรมกับ "นำเข้าจาก AI"
+  เดิมทั้งหมด** (`ImportMealPanel`/`meal-import-parse.ts`, คัดลอก prompt ไปถาม AI เองแล้ววางคำตอบกลับมา
+  parse — ฟรี เพราะใช้บัญชี AI ของผู้ใช้เอง) เพราะรูปถ่ายไม่มีข้อความให้ผู้ใช้คัดลอก เซิร์ฟเวอร์เลยต้อง
+  เป็นฝ่ายถือ API key เองและเรียก vision API ตรง ๆ — **นี่คือจุดเดียวในแอพที่เสียเงินค่า AI จริงต่อการใช้
+  งานแต่ละครั้ง** (เจ้าของแอพจ่าย ไม่ใช่ผู้ใช้) ต่างจาก AI-import ทุกจุดอื่นที่ฟรีเสมอ
+  - **`src/lib/food-photo-analyze.ts`** — เรียก `@anthropic-ai/sdk`'s `client.messages.parse()` พร้อม
+    `output_config: { effort: "low", format: zodOutputFormat(...) }` (structured output ผ่าน Zod schema
+    โดยตรง ไม่ต้อง parse ข้อความอิสระแบบ `meal-import-parse.ts` เพราะเราคุม prompt+response format เอง
+    เต็มที่ — เชื่อถือได้กว่า) โมเดล **`claude-haiku-5-5`** (งานแค่ระบุอาหาร+ประมาณปริมาณ ไม่ต้องใช้โมเดล
+    ใหญ่, effort `low` เพราะเป็นงาน extraction ธรรมดา) คืนค่าตรงชนิด `ParsedFoodRow[]` เดียวกับที่
+    `meal-import-parse.ts` ใช้ (`hasRealGrams: true` เสมอ เพราะ vision ประมาณน้ำหนักให้ได้เสมอ ต่างจาก
+    ตารางที่วางมาซึ่งบางแถวไม่มีคอลัมน์น้ำหนักเลย) — prompt ใช้หลัก safety margin ทิศทางเดียวกับ
+    `AI_PROMPT_TEMPLATE` เดิม (ประเมินแคลอรี่สูงไว้ก่อนถ้าไม่แน่ใจ, เหตุผลเดียวกัน — ประเมินต่ำกว่าจริง
+    กระทบคุมน้ำหนักมากกว่า) **คัดลอกด้วยมือ ไม่ได้ share กับ prompt เดิม** เพราะ prompt นี้ไม่เคยถูกเห็น/
+    คัดลอกโดยผู้ใช้เลย (ยิงตรงจากเซิร์ฟเวอร์) จึงไม่มี "ต้นฉบับเดียว" ให้ reuse แบบ 2 prompt เดิมที่ผู้ใช้
+    คัดลอกไปเอง — ตรวจ `process.env.ANTHROPIC_API_KEY` ก่อนสร้าง client เสมอ (throw
+    `FoodPhotoAnalysisError("missing_api_key")` ถ้าไม่มี ก่อนจะพยายามต่อ network เลยด้วยซ้ำ)
+  - **`POST /api/food/analyze-photo`** — auth-gated เหมือนทุก route, รับ `multipart/form-data` field
+    `photo` (ไม่ใช่ JSON+base64 ตรง ๆ — ตรงกับที่ฟอร์มอื่นที่รับไฟล์ เช่น `/api/avatar`, ใช้อยู่แล้ว)
+    **sniff signature ไฟล์จริงแทนเชื่อ `file.type` ที่ client ส่งมา** (pattern เดียวกับ
+    `avatar-storage.ts`/`progress-photo-storage.ts`) รองรับ jpeg/png/webp — จำกัดขนาดไฟล์ที่ 7MB
+    (เผื่อ margin ให้ base64 encode แล้วไม่เกิน limit จริงของ Anthropic API ที่ 10MB — base64 พองขนาด
+    ~4/3 เท่า) **ไม่ resize รูปเลย** (ไม่เพิ่ม dependency `sharp` ใหม่ — รูปจากมือถือทั่วไปเล็กพออยู่แล้ว
+    ถ้าใหญ่เกินจริง ๆ ผู้ใช้เห็น error "ไฟล์รูปใหญ่เกินไป" ชัดเจน ไม่ใช่ crash เงียบ ๆ) error handling
+    แบบ "most-specific-first" (`Anthropic.RateLimitError` ก่อน `Anthropic.APIError`/error ทั่วไป) ตาม
+    แพทเทิร์นที่แนะนำสำหรับ Anthropic SDK — ไม่เคยลบ/บันทึกรูปที่อัปโหลดไว้ที่ไหนเลย (ส่งไป analyze แล้ว
+    ทิ้ง ไม่เหมือน progress photo ที่เก็บถาวร)
+  - **`PhotoMealPanel` ตั้งใจไม่ share โค้ดกับ `ImportMealPanel`** แม้ส่วน "แก้ไข/ยืนยันก่อนบันทึก" จะ
+    หน้าตาเกือบเหมือนกันทุกประการ (รายการแก้ไขได้ทีละแถว+ติ๊ก keep/ไม่ keep+เลือกมื้อ+ปุ่มบันทึกทั้งหมด)
+    เพราะเป็นไฟล์ใหม่ที่เพิ่งเพิ่มเข้ามา แยกเป็นไฟล์ของตัวเองทำให้ไม่เสี่ยง regression กับ flow เดิมที่ใช้
+    งานจริงอยู่แล้ว (ยอมรับโค้ดซ้ำ ๆ กันบางส่วนแลกกับความเสี่ยงต่ำกว่า) — ปุ่มทริกเกอร์ ("ถ่ายรูปอาหาร")
+    วางคู่กับปุ่ม "นำเข้าจาก AI" เดิมในแถวเดียวกัน (เพิ่ม `flex-wrap` ให้แถวนี้กัน overflow บนมือถือตอนมี
+    3 ปุ่มพร้อมกัน — ยืนยันแล้วว่าไม่ล้นที่ 390px) — **ปุ่มทริกเกอร์อยู่ในขอบเขต i18n** (เพิ่ม key
+    `food.diary.photoImportFromAI`/`photoImportTitle` ทั้ง th/en) **แต่เนื้อหาในพาเนลเองเป็น Thai-only
+    ตั้งใจ** เหมือน `ImportMealPanel`/`FoodLabelScanner` เดิมทุกประการ (เป็น grandchild ที่ไม่ใช่ core
+    flow ของหน้าไดอารี่ ตามที่ CLAUDE.md บันทึกไว้แล้วว่าจุดเหล่านี้ไม่อยู่ในขอบเขตแปลภาษา)
+  - **`ANTHROPIC_API_KEY`** — ไม่ตั้งไว้ = ไม่ crash (เหมือน `RESEND_API_KEY`) แค่ route ตอบ
+    `503 ai_not_configured` แล้ว UI โชว้ "ฟีเจอร์นี้ยังไม่พร้อมใช้งาน" แทน — เพิ่ม dependency ใหม่
+    `@anthropic-ai/sdk`/`zod` ใน `package.json`
+  - ทดสอบจริงด้วยการ seed user + มินต์ session, curl ตรงยืนยัน auth gate (401 ไม่มี cookie), ไฟล์ไม่ใช่
+    รูป (400 `invalid_type`), ไม่มีไฟล์ (400 `invalid_file`), และ JPEG จริงตอนยังไม่ตั้ง
+    `ANTHROPIC_API_KEY` (503 `ai_not_configured` — ยืนยันว่าเช็ค key ก่อนต่อ network จริง ไม่ error
+    แปลก ๆ จาก SDK) — ทดสอบ UI จริงด้วย Playwright ที่ 390px: ปุ่มทั้ง 3 ไม่ล้นจอ, เปิดพาเนลสำเร็จ,
+    อัปโหลดรูปจริงแล้วเห็นข้อความ error ที่เข้าใจง่ายแทนหน้าเว็บพัง ไม่มี console error ที่เป็น
+    JS exception (มีแค่ network log ของ 503 ที่คาดไว้) — **ยังไม่ได้ทดสอบ path ที่สำเร็จจริง (ได้คำตอบ
+    จาก Claude กลับมาจริง ๆ แล้วบันทึกเข้าไดอารี่) เพราะ sandbox นี้ไม่มี `ANTHROPIC_API_KEY` จริงให้ทดสอบ
+    — ต้องทดสอบ path นี้บน production หลัง deploy ที่ตั้งค่า key แล้ว** — `npx tsc --noEmit`,
+    `npm run build`, `npm run test` (230 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
 
 ### 2. เชิงลึก / โภชนาการ (`/dashboard/nutrition` — bottom-nav label คือ "เชิงลึก")
 รวมสถิติ/เป้าหมายระยะยาวที่ไม่ใช่การบันทึกรายวัน:

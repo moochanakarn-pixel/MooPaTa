@@ -20,6 +20,7 @@ import { DAILY_CHOLESTEROL_LIMIT_MG, matchesPurineKeyword } from "@/lib/health-f
 import { FoodLabelScanner, type FoodLabelResult } from "./food-label-scanner";
 import { ImportMealPanel } from "./import-meal-panel";
 import { NutrientOverview, type CustomPage, type NutrientPage } from "./nutrient-overview";
+import { PhotoMealPanel } from "./photo-meal-panel";
 
 export interface PersonalFood extends Per100g {
   id: string;
@@ -129,6 +130,7 @@ export function FoodLogView({
   const [showAdd, setShowAdd] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showPhotoImport, setShowPhotoImport] = useState(false);
   const [pending, setPending] = useState<PendingFood | null>(null);
   const [customName, setCustomName] = useState("");
   const [customCalories, setCustomCalories] = useState("");
@@ -558,9 +560,10 @@ export function FoodLogView({
       </div>
 
       {showImport && <ImportMealPanel onClose={() => setShowImport(false)} viewDate={viewDate} isToday={isToday} />}
+      {showPhotoImport && <PhotoMealPanel onClose={() => setShowPhotoImport(false)} viewDate={viewDate} isToday={isToday} />}
 
-      {!showAdd && !showImport ? (
-        <div className="mb-6 flex gap-2">
+      {!showAdd && !showImport && !showPhotoImport ? (
+        <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setShowAdd(true)}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#e04402]"
@@ -569,6 +572,22 @@ export function FoodLogView({
               <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
             {t("addFood")}
+          </button>
+          <button
+            onClick={() => setShowPhotoImport(true)}
+            title={t("photoImportTitle")}
+            className="flex flex-none items-center justify-center gap-1.5 rounded-xl border border-neutral-700 px-4 py-3 text-sm font-medium text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800/50"
+          >
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path
+                d="M4 8a2 2 0 0 1 2-2h1.5l1-1.5h7l1 1.5H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="13" r="2.6" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            {t("photoImportFromAI")}
           </button>
           <button
             onClick={() => setShowImport(true)}

@@ -197,6 +197,8 @@
       "addFood": "เพิ่มอาหาร",
       "importFromAI": "นำเข้าจาก AI",
       "importTitle": "วางตารางแคลอรี่ที่ได้จาก AI แล้วนำเข้าทั้งมื้อ",
+      "photoImportFromAI": "ถ่ายรูปอาหาร",
+      "photoImportTitle": "ถ่ายรูปอาหารให้ AI ช่วยระบุและคำนวณแคลอรี่ โปรตีน คาร์บ ไขมัน",
       "addCustomMenu": "เพิ่มเมนูเอง",
       "quantityType": "ประเภทปริมาณ",
       "grams": "กรัม",

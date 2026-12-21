@@ -197,6 +197,8 @@
       "addFood": "Add food",
       "importFromAI": "Import from AI",
       "importTitle": "Paste a calorie table from AI to import a whole meal",
+      "photoImportFromAI": "Photo (AI)",
+      "photoImportTitle": "Take a photo and let AI identify the food and estimate calories, protein, carbs, and fat",
       "addCustomMenu": "Add your own menu",
       "quantityType": "Quantity type",
       "grams": "Grams",
