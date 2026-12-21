@@ -1014,6 +1014,7 @@
     "subtitle": "Build a summary image of calories, water, and exercise for a chosen day, ready to post as a story — pick which fields to show and in what order.",
     "fieldCal": "Calories",
     "fieldMacro": "Macros (protein / carbs / fat)",
+    "fieldFoodlist": "Today's food — by meal",
     "fieldWater": "Water",
     "fieldExercise": "Exercise — if logged that day",
     "fieldGoal": "This month's distance goal — if one is set",

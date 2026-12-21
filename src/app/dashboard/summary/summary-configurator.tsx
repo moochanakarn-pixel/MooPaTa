@@ -12,10 +12,11 @@ interface FieldOption {
 // + t() at render time (see the component below) so it re-translates
 // immediately on a locale switch instead of freezing whatever language was
 // active when the field list was first built.
-const DEFAULT_FIELD_IDS = ["cal", "macro", "water", "exercise", "goal", "streak", "heatmap", "weight"];
+const DEFAULT_FIELD_IDS = ["cal", "macro", "foodlist", "water", "exercise", "goal", "streak", "heatmap", "weight"];
 const FIELD_LABEL_KEY: Record<string, string> = {
   cal: "fieldCal",
   macro: "fieldMacro",
+  foodlist: "fieldFoodlist",
   water: "fieldWater",
   exercise: "fieldExercise",
   goal: "fieldGoal",

@@ -17,8 +17,32 @@ const CAL_RING_STROKE = 26;
 const CAL_RING_RADIUS = (CAL_RING_SIZE - CAL_RING_STROKE) / 2;
 const CAL_RING_CIRCUMFERENCE = 2 * Math.PI * CAL_RING_RADIUS;
 
-const ALL_FIELDS = ["cal", "macro", "water", "exercise", "goal", "streak", "heatmap", "weight"] as const;
+const ALL_FIELDS = ["cal", "macro", "foodlist", "water", "exercise", "goal", "streak", "heatmap", "weight"] as const;
 type FieldId = (typeof ALL_FIELDS)[number];
+
+// A day rarely has more than this many logged items in practice (3-5 meals
+// x a handful of foods each) — generous enough that real usage almost
+// never hits it, but bounded so a pathological day (or someone logging
+// every single ingredient separately) can't push this block's height past
+// what the fixed 1080x1920 canvas has room for. Same "truncate visibly,
+// never silently" rule as the activity card's MAX_LIST_SETS.
+const MAX_FOOD_ITEMS = 16;
+const MEAL_ORDER = ["BREAKFAST", "LUNCH", "DINNER", "SNACK", ""] as const;
+
+function mealLabel(t: ReturnType<typeof shareT>, key: string): string {
+  switch (key) {
+    case "BREAKFAST":
+      return t.mealBreakfastLabel;
+    case "LUNCH":
+      return t.mealLunchLabel;
+    case "DINNER":
+      return t.mealDinnerLabel;
+    case "SNACK":
+      return t.mealSnackLabel;
+    default:
+      return t.mealUnspecifiedLabel;
+  }
+}
 
 function isFieldId(v: string): v is FieldId {
   return (ALL_FIELDS as readonly string[]).includes(v);
@@ -154,6 +178,34 @@ export async function GET(req: NextRequest) {
     { calories: 0, proteinG: 0, carbG: 0, fatG: 0 }
   );
   const waterMl = waterAgg._sum.ml ?? 0;
+
+  // Group this day's food logs by meal (fixed breakfast → lunch → dinner →
+  // snack → unspecified order, matching the diary page), chronological
+  // within each meal, capped at MAX_FOOD_ITEMS total across the whole day.
+  const byMeal = new Map<string, typeof foodLogs>();
+  for (const log of foodLogs) {
+    const key = log.mealType ?? "";
+    const bucket = byMeal.get(key);
+    if (bucket) bucket.push(log);
+    else byMeal.set(key, [log]);
+  }
+  for (const bucket of byMeal.values()) bucket.sort((a, b) => a.loggedAt.getTime() - b.loggedAt.getTime());
+  let foodItemsShown = 0;
+  let foodItemsTruncated = 0;
+  const mealGroups: { mealKey: string; items: typeof foodLogs }[] = [];
+  for (const key of MEAL_ORDER) {
+    const items = byMeal.get(key);
+    if (!items || items.length === 0) continue;
+    const remaining = MAX_FOOD_ITEMS - foodItemsShown;
+    if (remaining <= 0) {
+      foodItemsTruncated += items.length;
+      continue;
+    }
+    const visible = items.slice(0, remaining);
+    foodItemsShown += visible.length;
+    foodItemsTruncated += items.length - visible.length;
+    mealGroups.push({ mealKey: key, items: visible });
+  }
 
   const profile = {
     weightKg: user.weightKg,
@@ -345,6 +397,32 @@ export async function GET(req: NextRequest) {
                 <span style={{ fontSize: 30, fontWeight: 700, color: "white", textShadow }}>{t.gramsValue(Math.round(m.grams))}</span>
               </div>
             ))}
+          </div>
+        </div>
+      ),
+    },
+    foodlist: {
+      show: foodLogs.length > 0,
+      node: (
+        <div key="foodlist" style={cardStyle}>
+          <span style={{ ...titleStyle, textShadow }}>{t.foodListTitle}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 22 }}>
+            {mealGroups.map((g) => (
+              <div key={g.mealKey || "none"} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <span style={{ fontSize: 25, fontWeight: 700, color: "#fc4c02", textShadow }}>{mealLabel(t, g.mealKey)}</span>
+                {g.items.map((item) => {
+                  const m = macrosForGrams(item.food, item.grams);
+                  return (
+                    <span key={item.id} style={{ fontSize: 24, color: "#d4d4d4", textShadow }}>
+                      {t.foodItemLine(item.food.name, Math.round(item.grams), item.food.unitLabel, Math.round(m.calories))}
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+            {foodItemsTruncated > 0 && (
+              <span style={{ fontSize: 22, color: "#8f8f8a", textShadow }}>{t.foodListTruncatedNote(foodItemsTruncated)}</span>
+            )}
           </div>
         </div>
       ),

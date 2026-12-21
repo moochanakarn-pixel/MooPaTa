@@ -82,6 +82,27 @@ const dict = {
     latestWeightLabel: "น้ำหนักล่าสุด",
     weightDeltaFromPrev: (signed: string) => `${signed} จากครั้งก่อน`,
 
+    // "foodlist" field on the daily-summary card — the itemized per-meal
+    // food log (what was actually eaten, not just the aggregate macro
+    // totals the "macro" block already shows), added so someone can send a
+    // coach a single image of the whole day's eating instead of a
+    // screenshot of the diary page itself (which carries edit buttons/
+    // input fields not meant to be shared). Meal labels are their own copy
+    // here rather than reusing src/lib/food.ts's MEAL_TYPE_LABEL, which is
+    // Thai-only — same reasoning as the angle labels on the before-after
+    // card above.
+    foodListTitle: "รายการอาหารวันนี้",
+    mealBreakfastLabel: "มื้อเช้า",
+    mealLunchLabel: "มื้อกลางวัน",
+    mealDinnerLabel: "มื้อเย็น",
+    mealSnackLabel: "ของว่าง",
+    mealUnspecifiedLabel: "ไม่ระบุมื้อ",
+    foodItemLine: (name: string, quantity: number, unitLabel: string, calories: number) =>
+      `${name} — ${quantity} ${unitLabel} · ${calories} kcal`,
+    // Same "truncate visibly, never silently" convention as the activity
+    // card's listTruncatedNote above.
+    foodListTruncatedNote: (n: number) => `+ อีก ${n} รายการไม่แสดงในรูปนี้`,
+
     // ?style=list on the single-activity card (src/app/api/share/[id]) —
     // the full exercise/set breakdown, not the grid/hero cards' summary
     // numbers. setLine mirrors activity/[id]/page.tsx's own inline
@@ -210,6 +231,16 @@ const dict = {
     foodStreakLabel: "Food logging streak",
     latestWeightLabel: "Latest weight",
     weightDeltaFromPrev: (signed: string) => `${signed} from last`,
+
+    foodListTitle: "Today's food",
+    mealBreakfastLabel: "Breakfast",
+    mealLunchLabel: "Lunch",
+    mealDinnerLabel: "Dinner",
+    mealSnackLabel: "Snack",
+    mealUnspecifiedLabel: "Unspecified meal",
+    foodItemLine: (name: string, quantity: number, unitLabel: string, calories: number) =>
+      `${name} — ${quantity} ${unitLabel} · ${calories} kcal`,
+    foodListTruncatedNote: (n: number) => `+ ${n} more items not shown`,
 
     exercisesListTitle: "Exercises",
     setLine: (n: number, reps: number, weightKg: number | null, rpe: number | null) =>
