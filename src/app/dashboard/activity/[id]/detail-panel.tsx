@@ -156,7 +156,7 @@ export function DetailPanel({
       )}
 
       {prEfforts.length > 0 && (
-        <div className="rounded-xl border border-amber-800/40 bg-amber-950/10 p-4">
+        <div className="rounded-xl border border-amber-800/40 bg-amber-200/12 p-4">
           <h3 className="mb-3 text-sm font-medium text-amber-300">{t("allTimeBests")}</h3>
           <div className="divide-y divide-amber-900/30">
             {prEfforts.map((e) => (

@@ -251,12 +251,12 @@ export default async function SettingsPage({
         </div>
 
         {searchParams.googleLinked && (
-          <p className="mb-4 rounded-lg border border-lime-900/50 bg-lime-950/30 px-3 py-2 text-sm text-lime-300">
+          <p className="mb-4 rounded-lg border border-lime-900/50 bg-lime-200/35 px-3 py-2 text-sm text-lime-300">
             {t("google.linkedSuccess")}
           </p>
         )}
         {searchParams.googleError && (
-          <p className="mb-4 rounded-lg border border-red-900/50 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+          <p className="mb-4 rounded-lg border border-red-900/50 bg-red-200/30 px-3 py-2 text-sm text-red-300">
             {GOOGLE_ERROR_MESSAGES[searchParams.googleError] ?? t("google.errors.fallback", { error: searchParams.googleError })}
           </p>
         )}
@@ -276,7 +276,7 @@ export default async function SettingsPage({
         )}
       </section>
 
-      <section className="rounded-2xl border border-red-950/60 bg-red-950/10 p-5">
+      <section className="rounded-2xl border border-red-950/60 bg-red-200/8 p-5">
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-red-500/10 text-red-400">
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">

@@ -32,7 +32,7 @@ export function DeleteActivityButton({ activityId }: { activityId: string }) {
     <button
       onClick={handleClick}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-red-900/60 bg-red-950/20 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:border-red-800 hover:bg-red-950/40 disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-red-900/60 bg-red-200/25 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:border-red-800 hover:bg-red-200/40 disabled:opacity-50"
     >
       <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
         <path

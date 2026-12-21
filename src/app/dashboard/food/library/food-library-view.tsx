@@ -289,12 +289,12 @@ export function FoodLibraryView({ foods }: { foods: LibraryFood[] }) {
       )}
 
       {mergeableGroups.length > 0 && (
-        <div className="mb-4 rounded-xl border border-amber-800/60 bg-amber-950/20 p-4">
+        <div className="mb-4 rounded-xl border border-amber-800/60 bg-amber-200/12 p-4">
           <p className="text-sm font-medium text-amber-400">
             พบเมนูชื่อซ้ำกัน {mergeableGroups.length} กลุ่ม ({mergeableGroups.reduce((s, g) => s + g.length, 0)} รายการ):{" "}
             {mergeableGroups.map((g) => `${g[0].name} (×${g.length})`).join(", ")}
           </p>
-          <p className="mt-1 text-xs text-amber-400/80">
+          <p className="mt-1 text-xs text-amber-400">
             กดรวมแล้วแต่ละกลุ่มจะเหลือรายการเดียว (เก็บอันที่บันทึกไปแล้วเยอะสุดไว้) — ประวัติการกินทั้งหมดยังอยู่ครบ
             แค่ชี้ไปที่เมนูเดียวกันแทน
           </p>
@@ -310,12 +310,12 @@ export function FoodLibraryView({ foods }: { foods: LibraryFood[] }) {
       )}
 
       {conflictGroups.length > 0 && (
-        <div className="mb-4 rounded-xl border border-rose-800/60 bg-rose-950/20 p-4">
+        <div className="mb-4 rounded-xl border border-rose-800/60 bg-rose-200/25 p-4">
           <p className="text-sm font-medium text-rose-400">
             พบเมนูชื่อซ้ำกัน {conflictGroups.length} กลุ่ม แต่ค่าโภชนาการไม่ตรงกัน — ไม่รวมให้อัตโนมัติ:{" "}
             {conflictGroups.map((g) => g[0].name).join(", ")}
           </p>
-          <p className="mt-1 text-xs text-rose-400/80">
+          <p className="mt-1 text-xs text-rose-400">
             เพราะประวัติที่เคยบันทึกไว้จะเปลี่ยนค่าไปตามเมนูที่เหลือทันที — เลื่อนลงไปหาเมนูพวกนี้ในรายการด้านล่าง
             แล้วแก้ไขให้ค่าตรงกันก่อนถึงจะรวมอีกครั้งได้ หรือถ้าจริงๆ เป็นคนละเมนู ลองเปลี่ยนชื่อให้ต่างกันแทน
           </p>
@@ -328,13 +328,13 @@ export function FoodLibraryView({ foods }: { foods: LibraryFood[] }) {
           {showConflictDetails && (
             <ul className="mt-2 space-y-2">
               {conflictGroups.map((group) => (
-                <li key={group[0].name} className="rounded-lg bg-rose-950/30 p-2.5 text-xs">
+                <li key={group[0].name} className="rounded-lg bg-rose-200/30 p-2.5 text-xs">
                   <p className="mb-1 font-medium text-rose-400">{group[0].name}</p>
                   <ul className="space-y-0.5">
                     {group.map((f) => {
                       const ref = macrosForGrams(f, referenceQuantity(f, f.unitLabel));
                       return (
-                        <li key={f.id} className="text-rose-400/80">
+                        <li key={f.id} className="text-rose-400">
                           {Math.round(ref.calories)} kcal · {ref.proteinG.toFixed(0)}p / {ref.carbG.toFixed(0)}c / {ref.fatG.toFixed(0)}f ต่อ{" "}
                           {referenceQuantityLabel(f, f.unitLabel)} · บันทึกไปแล้ว {f.logCount} ครั้ง
                         </li>

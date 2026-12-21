@@ -117,7 +117,7 @@ export function PersonalRecordBadges({ badges }: { badges: string[] }) {
       {badges.map((b) => (
         <span
           key={b}
-          className="inline-flex items-center gap-1 rounded-full border border-amber-800/50 bg-amber-950/40 px-3 py-1 text-xs font-medium text-amber-300"
+          className="inline-flex items-center gap-1 rounded-full border border-amber-800/50 bg-amber-200/12 px-3 py-1 text-xs font-medium text-amber-300"
         >
           🏆 {b}
         </span>

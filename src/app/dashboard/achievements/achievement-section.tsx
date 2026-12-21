@@ -5,7 +5,7 @@ export function BadgeChip({ label, unlocked }: { label: string; unlocked: boolea
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium ${
-        unlocked ? "border-amber-700/50 bg-amber-950/30 text-amber-300" : "border-neutral-800 bg-neutral-900/40 text-neutral-600"
+        unlocked ? "border-amber-700/50 bg-amber-200/12 text-amber-300" : "border-neutral-800 bg-neutral-900/40 text-neutral-600"
       }`}
     >
       {unlocked ? "🏅" : "🔒"} {label}

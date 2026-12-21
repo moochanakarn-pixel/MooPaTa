@@ -96,7 +96,7 @@ export default async function HomePage({
         </div>
 
         {searchParams.error && (
-          <p className="w-full rounded-xl border border-red-900/50 bg-red-950/50 px-4 py-3 text-sm text-red-300">
+          <p className="w-full rounded-xl border border-red-900/50 bg-red-200/30 px-4 py-3 text-sm text-red-300">
             {t("connectError", { error: searchParams.error })}
           </p>
         )}
