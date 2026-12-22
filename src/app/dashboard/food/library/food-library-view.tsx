@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GRAM_UNIT, isGramUnit, macrosForGrams, per100gFromTotal, referenceQuantity, referenceQuantityLabel } from "@/lib/food";
 
@@ -29,6 +29,18 @@ const INPUT_CLASS =
   "w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 outline-none placeholder:text-neutral-600 focus:ring-1 focus:ring-neutral-600";
 
 function EditForm({ food, onCancel, onSaved }: { food: LibraryFood; onCancel: () => void; onSaved: () => void }) {
+  // See nutrition-profile-form.tsx's identical comment — only reachable by
+  // clicking "แก้ไข" on a food, a deep state the earlier label/select-name
+  // a11y audit never opened. Live axe-core confirmed calories/protein/
+  // carb/fat/typicalGrams as real violations (no placeholder fallback and
+  // an unassociated sibling <label>); unitLabel's input already passes via
+  // its placeholder but gets an id too for consistency/robustness anyway.
+  const unitLabelInputId = useId();
+  const caloriesInputId = useId();
+  const proteinInputId = useId();
+  const carbInputId = useId();
+  const fatInputId = useId();
+  const typicalGramsInputId = useId();
   const [name, setName] = useState(food.name);
   const [unitLabel, setUnitLabel] = useState(food.unitLabel);
   // Seeded from the food's own reference quantity (100g, or 1 of its unit)
@@ -103,10 +115,16 @@ function EditForm({ food, onCancel, onSaved }: { food: LibraryFood; onCancel: ()
     <div className="space-y-3 rounded-xl border border-neutral-800 bg-neutral-900/60 p-4">
       <input value={name} onChange={(e) => setName(e.target.value)} className={INPUT_CLASS} placeholder="ชื่อเมนู" />
       <div>
-        <label className="mb-1 block text-[10px] text-neutral-500">
+        <label htmlFor={unitLabelInputId} className="mb-1 block text-[10px] text-neutral-500">
           หน่วยนับ — &quot;{GRAM_UNIT}&quot; ถ้าชั่งน้ำหนัก หรือพิมพ์หน่วยเอง เช่น ชิ้น, ที่, ถ้วย ถ้านับเป็นจำนวน
         </label>
-        <input value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} className={`${INPUT_CLASS} w-32`} placeholder={GRAM_UNIT} />
+        <input
+          id={unitLabelInputId}
+          value={unitLabel}
+          onChange={(e) => setUnitLabel(e.target.value)}
+          className={`${INPUT_CLASS} w-32`}
+          placeholder={GRAM_UNIT}
+        />
       </div>
       {!isGramUnit(trimmedUnitLabel) && (
         <p className="text-xs text-amber-400">
@@ -117,27 +135,28 @@ function EditForm({ food, onCancel, onSaved }: { food: LibraryFood; onCancel: ()
       )}
       <div className="grid grid-cols-4 gap-2">
         <div>
-          <label className="mb-1 block text-[10px] text-neutral-500">kcal/{refLabel}</label>
-          <input type="number" min="0" value={calories} onChange={(e) => setCalories(e.target.value)} className={INPUT_CLASS} />
+          <label htmlFor={caloriesInputId} className="mb-1 block text-[10px] text-neutral-500">kcal/{refLabel}</label>
+          <input id={caloriesInputId} type="number" min="0" value={calories} onChange={(e) => setCalories(e.target.value)} className={INPUT_CLASS} />
         </div>
         <div>
-          <label className="mb-1 block text-[10px] text-neutral-500">โปรตีน/{refLabel}</label>
-          <input type="number" min="0" value={protein} onChange={(e) => setProtein(e.target.value)} className={INPUT_CLASS} />
+          <label htmlFor={proteinInputId} className="mb-1 block text-[10px] text-neutral-500">โปรตีน/{refLabel}</label>
+          <input id={proteinInputId} type="number" min="0" value={protein} onChange={(e) => setProtein(e.target.value)} className={INPUT_CLASS} />
         </div>
         <div>
-          <label className="mb-1 block text-[10px] text-neutral-500">คาร์บ/{refLabel}</label>
-          <input type="number" min="0" value={carb} onChange={(e) => setCarb(e.target.value)} className={INPUT_CLASS} />
+          <label htmlFor={carbInputId} className="mb-1 block text-[10px] text-neutral-500">คาร์บ/{refLabel}</label>
+          <input id={carbInputId} type="number" min="0" value={carb} onChange={(e) => setCarb(e.target.value)} className={INPUT_CLASS} />
         </div>
         <div>
-          <label className="mb-1 block text-[10px] text-neutral-500">ไขมัน/{refLabel}</label>
-          <input type="number" min="0" value={fat} onChange={(e) => setFat(e.target.value)} className={INPUT_CLASS} />
+          <label htmlFor={fatInputId} className="mb-1 block text-[10px] text-neutral-500">ไขมัน/{refLabel}</label>
+          <input id={fatInputId} type="number" min="0" value={fat} onChange={(e) => setFat(e.target.value)} className={INPUT_CLASS} />
         </div>
       </div>
       <div>
-        <label className="mb-1 block text-[10px] text-neutral-500">
+        <label htmlFor={typicalGramsInputId} className="mb-1 block text-[10px] text-neutral-500">
           ปริมาณที่กินปกติ ({trimmedUnitLabel}) — ใช้พรีฟิลตอนแนะนำเมนูนี้
         </label>
         <input
+          id={typicalGramsInputId}
           type="number"
           min="0"
           value={typicalGrams}

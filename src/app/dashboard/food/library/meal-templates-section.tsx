@@ -104,6 +104,7 @@ function CreateForm({ foods, onCancel, onSaved }: { foods: LibraryFood[]; onCanc
                 const food = foods.find((f) => f.id === e.target.value);
                 updateRow(i, { foodId: e.target.value, grams: food ? String(food.typicalGrams) : row.grams });
               }}
+              aria-label={`เลือกอาหาร รายการที่ ${i + 1}`}
               className={`${INPUT_CLASS} flex-1`}
             >
               {foods.map((f) => (
@@ -118,6 +119,7 @@ function CreateForm({ foods, onCancel, onSaved }: { foods: LibraryFood[]; onCanc
               step="any"
               value={row.grams}
               onChange={(e) => updateRow(i, { grams: e.target.value })}
+              aria-label={`ปริมาณ (กรัม) รายการที่ ${i + 1}`}
               className={`${INPUT_CLASS} w-20`}
             />
             <button

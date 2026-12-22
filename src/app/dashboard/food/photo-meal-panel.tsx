@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useId, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GRAM_UNIT, MEAL_TYPE_LABEL } from "@/lib/food";
 import type { ParsedFoodRow } from "@/lib/meal-import-parse";
@@ -72,6 +72,12 @@ export function PhotoMealPanel({
   isToday: boolean;
 }) {
   const router = useRouter();
+  // See nutrition-profile-form.tsx's identical comment: ties the visible
+  // <label> below to its <textarea> by id so screen readers announce it —
+  // a plain sibling <label> with no htmlFor/id pair isn't programmatically
+  // associated even though it's visible right above the field.
+  const noteInputId = useId();
+  const mealTypeInputId = useId();
   const [rows, setRows] = useState<EditableRow[] | null>(null);
   const [mealType, setMealType] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
@@ -93,6 +99,15 @@ export function PhotoMealPanel({
     });
     setPendingFile(null);
     setNote("");
+  }
+
+  // Revoke any pending blob: preview before unmounting — closing via the
+  // header "ปิด" button (instead of "ยกเลิก"/a successful analyze, both of
+  // which already call clearPending()) used to skip this and leak the URL
+  // for the rest of the page's lifetime.
+  function handleClose() {
+    clearPending();
+    onClose();
   }
 
   async function handlePhoto(file: File, noteText: string) {
@@ -194,7 +209,7 @@ export function PhotoMealPanel({
     <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium text-neutral-300">ถ่ายรูปอาหาร (AI)</h3>
-        <button onClick={onClose} className="text-xs text-neutral-500 hover:text-neutral-300">
+        <button onClick={handleClose} className="text-xs text-neutral-500 hover:text-neutral-300">
           ปิด
         </button>
       </div>
@@ -217,12 +232,13 @@ export function PhotoMealPanel({
             <div className="rounded-xl border border-neutral-700 p-3">
               {pendingPreviewUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- local blob: preview, next/image can't load it
-                <img src={pendingPreviewUrl} alt="" className="mb-3 max-h-48 w-full rounded-lg object-contain" />
+                <img src={pendingPreviewUrl} alt="รูปอาหารที่เลือกไว้" className="mb-3 max-h-48 w-full rounded-lg object-contain" />
               )}
-              <label className="mb-1 block text-xs text-neutral-400">
+              <label htmlFor={noteInputId} className="mb-1 block text-xs text-neutral-400">
                 หมายเหตุเพิ่มเติม (ไม่บังคับ) — บอก AI ถ้ากินจริงไม่เท่ากับที่เห็นในรูปทั้งหมด
               </label>
               <textarea
+                id={noteInputId}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={300}
@@ -283,12 +299,14 @@ export function PhotoMealPanel({
                       type="checkbox"
                       checked={r.keep}
                       onChange={(e) => updateRow(r.id, { keep: e.target.checked })}
+                      aria-label={`เก็บรายการที่ ${r.id + 1} ไว้`}
                       className="h-4 w-4"
                     />
                     <input
                       value={r.name}
                       onChange={(e) => updateRow(r.id, { name: e.target.value })}
                       disabled={!r.keep}
+                      aria-label={`ชื่ออาหาร รายการที่ ${r.id + 1}`}
                       className={`${INPUT_CLASS} flex-1 disabled:opacity-50`}
                     />
                   </div>
@@ -310,6 +328,7 @@ export function PhotoMealPanel({
                           value={r[field]}
                           onChange={(e) => updateRow(r.id, { [field]: e.target.value })}
                           disabled={!r.keep}
+                          aria-label={`${label} รายการที่ ${r.id + 1}`}
                           className={`${INPUT_CLASS} disabled:opacity-50`}
                         />
                         <p className="mt-0.5 text-center text-[10px] text-neutral-600">{label}</p>
@@ -322,8 +341,13 @@ export function PhotoMealPanel({
           )}
 
           <div className="mt-3 flex items-center gap-2 border-t border-neutral-800 pt-3">
-            <label className="text-xs text-neutral-500">มื้อ</label>
-            <select value={mealType} onChange={(e) => setMealType(e.target.value)} className={`${INPUT_CLASS} w-32`}>
+            <label htmlFor={mealTypeInputId} className="text-xs text-neutral-500">มื้อ</label>
+            <select
+              id={mealTypeInputId}
+              value={mealType}
+              onChange={(e) => setMealType(e.target.value)}
+              className={`${INPUT_CLASS} w-32`}
+            >
               {MEAL_TYPE_OPTIONS.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}

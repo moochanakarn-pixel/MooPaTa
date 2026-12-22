@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GENERIC_UNIT, GRAM_UNIT, MEAL_TYPE_LABEL } from "@/lib/food";
 import { parseMealText, type ParsedFoodRow } from "@/lib/meal-import-parse";
@@ -104,6 +104,12 @@ export function ImportMealPanel({
   isToday: boolean;
 }) {
   const router = useRouter();
+  // See nutrition-profile-form.tsx's identical comment: this sits behind a
+  // parsed-result deep state the earlier label/select-name a11y sweep never
+  // exercised, so the mealType/waterMl <label>s below were never actually
+  // tied to their fields via htmlFor/id — found during a follow-up audit.
+  const mealTypeInputId = useId();
+  const waterMlInputId = useId();
   const [text, setText] = useState("");
   const [rows, setRows] = useState<EditableRow[] | null>(null);
   const [waterMl, setWaterMl] = useState("");
@@ -262,12 +268,14 @@ export function ImportMealPanel({
                       type="checkbox"
                       checked={r.keep}
                       onChange={(e) => updateRow(r.id, { keep: e.target.checked })}
+                      aria-label={`เก็บรายการที่ ${r.id + 1} ไว้`}
                       className="h-4 w-4"
                     />
                     <input
                       value={r.name}
                       onChange={(e) => updateRow(r.id, { name: e.target.value })}
                       disabled={!r.keep}
+                      aria-label={`ชื่ออาหาร รายการที่ ${r.id + 1}`}
                       className={`${INPUT_CLASS} flex-1 disabled:opacity-50`}
                     />
                   </div>
@@ -289,6 +297,7 @@ export function ImportMealPanel({
                           value={r[field]}
                           onChange={(e) => updateRow(r.id, { [field]: e.target.value })}
                           disabled={!r.keep}
+                          aria-label={`${label} รายการที่ ${r.id + 1}`}
                           className={`${INPUT_CLASS} disabled:opacity-50`}
                         />
                         <p className="mt-0.5 text-center text-[10px] text-neutral-600">{label}</p>
@@ -307,8 +316,13 @@ export function ImportMealPanel({
 
           <div className="mt-3 flex items-center gap-3 border-t border-neutral-800 pt-3">
             <div className="flex items-center gap-2">
-              <label className="text-xs text-neutral-500">มื้อ</label>
-              <select value={mealType} onChange={(e) => setMealType(e.target.value)} className={`${INPUT_CLASS} w-32`}>
+              <label htmlFor={mealTypeInputId} className="text-xs text-neutral-500">มื้อ</label>
+              <select
+                id={mealTypeInputId}
+                value={mealType}
+                onChange={(e) => setMealType(e.target.value)}
+                className={`${INPUT_CLASS} w-32`}
+              >
                 {MEAL_TYPE_OPTIONS.map((m) => (
                   <option key={m.value} value={m.value}>
                     {m.label}
@@ -317,8 +331,9 @@ export function ImportMealPanel({
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs text-neutral-500">น้ำ (มล.)</label>
+              <label htmlFor={waterMlInputId} className="text-xs text-neutral-500">น้ำ (มล.)</label>
               <input
+                id={waterMlInputId}
                 type="number"
                 min="0"
                 value={waterMl}

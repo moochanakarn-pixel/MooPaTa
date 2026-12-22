@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { per100gFromTotal, type Per100g } from "@/lib/food";
 
 export interface FoodLabelResult {
@@ -16,6 +16,11 @@ const INPUT_CLASS =
 // read the numbers off it while typing. The photo itself is never uploaded
 // or stored anywhere, only held in-browser as an object URL.
 export function FoodLabelScanner({ onSubmit, onClose }: { onSubmit: (result: FoodLabelResult) => void; onClose: () => void }) {
+  // Live axe-core confirmed this is the one real violation in this panel —
+  // every other field here already gets an accessible name from its
+  // placeholder, but "grams" has no placeholder and only an unassociated
+  // sibling <label>.
+  const gramsInputId = useId();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [grams, setGrams] = useState("100");
@@ -100,8 +105,8 @@ export function FoodLabelScanner({ onSubmit, onClose }: { onSubmit: (result: Foo
       <div className="mb-3 space-y-2">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="ชื่ออาหาร" className={INPUT_CLASS} autoFocus />
         <div className="flex items-center gap-2">
-          <label className="text-xs text-neutral-500">ต่อปริมาณ (กรัม)</label>
-          <input type="number" min="1" value={grams} onChange={(e) => setGrams(e.target.value)} className={`${INPUT_CLASS} w-24`} />
+          <label htmlFor={gramsInputId} className="text-xs text-neutral-500">ต่อปริมาณ (กรัม)</label>
+          <input id={gramsInputId} type="number" min="1" value={grams} onChange={(e) => setGrams(e.target.value)} className={`${INPUT_CLASS} w-24`} />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <input

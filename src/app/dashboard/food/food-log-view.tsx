@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -126,6 +126,17 @@ export function FoodLogView({
   const gUnit = locale === "en" ? "g" : "ก.";
   const mgUnit = locale === "en" ? "mg" : "มก.";
   const router = useRouter();
+  // See nutrition-profile-form.tsx's identical comment — the previous
+  // label/select-name a11y audit never opened these two deep states (the
+  // add-panel's "pending" quantity/meal editor needs clicking into a found
+  // food first; the inline per-row editor needs clicking a logged row's
+  // edit icon), so these 4 sibling <label>s were never actually wired to
+  // their fields. Distinct ids per state since both can render at once
+  // (adding a new item while a different logged row is mid-edit).
+  const addQuantityInputId = useId();
+  const addMealInputId = useId();
+  const editQuantityInputId = useId();
+  const editMealInputId = useId();
   const [query, setQuery] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
@@ -655,13 +666,14 @@ export function FoodLogView({
               )}
 
               <div className="mb-3 flex items-center gap-2">
-                <label className="text-xs text-neutral-500">
+                <label htmlFor={addQuantityInputId} className="text-xs text-neutral-500">
                   {(() => {
                     const unitLabel = pendingUnitLabel();
                     return isGramUnit(unitLabel) ? t("amountGrams") : t("quantityUnit", { unit: unitLabel });
                   })()}
                 </label>
                 <input
+                  id={addQuantityInputId}
                   type="number"
                   min="1"
                   value={pending.grams}
@@ -677,8 +689,8 @@ export function FoodLogView({
               </div>
 
               <div className="mb-3 flex items-center gap-2">
-                <label className="text-xs text-neutral-500">{t("meal")}</label>
-                <select value={mealType} onChange={(e) => setMealType(e.target.value)} className={`${INPUT_CLASS} w-36`}>
+                <label htmlFor={addMealInputId} className="text-xs text-neutral-500">{t("meal")}</label>
+                <select id={addMealInputId} value={mealType} onChange={(e) => setMealType(e.target.value)} className={`${INPUT_CLASS} w-36`}>
                   {MEAL_TYPE_OPTIONS.map((m) => (
                     <option key={m.value} value={m.value}>
                       {m.label}
@@ -947,10 +959,11 @@ export function FoodLogView({
               <li key={l.id} className="rounded-xl border border-neutral-800/80 bg-neutral-900/40 px-5 py-4">
                 <p className="mb-3 truncate text-sm font-medium text-neutral-200">{l.foodName}</p>
                 <div className="mb-2 flex items-center gap-2">
-                  <label className="text-xs text-neutral-500">
+                  <label htmlFor={editQuantityInputId} className="text-xs text-neutral-500">
                     {isGramUnit(l.unitLabel) ? t("amountGrams") : t("quantityUnit", { unit: l.unitLabel })}
                   </label>
                   <input
+                    id={editQuantityInputId}
                     type="number"
                     min="1"
                     value={editGrams}
@@ -959,8 +972,9 @@ export function FoodLogView({
                   />
                 </div>
                 <div className="mb-2 flex items-center gap-2">
-                  <label className="text-xs text-neutral-500">{t("meal")}</label>
+                  <label htmlFor={editMealInputId} className="text-xs text-neutral-500">{t("meal")}</label>
                   <select
+                    id={editMealInputId}
                     value={editMealType}
                     onChange={(e) => setEditMealType(e.target.value)}
                     className={`${INPUT_CLASS} w-36`}
