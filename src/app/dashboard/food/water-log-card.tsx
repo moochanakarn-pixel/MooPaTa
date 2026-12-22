@@ -180,7 +180,7 @@ export function WaterLogCard({
       </div>
 
       <p className="mb-3 text-3xl font-bold tabular-nums">
-        {(totalMl / 1000).toFixed(2)}
+        <span className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-transparent">{(totalMl / 1000).toFixed(2)}</span>
         {targetMl && (
           <span className="text-lg font-medium text-neutral-500"> / {t("liters", { value: (targetMl / 1000).toFixed(1) })}</span>
         )}

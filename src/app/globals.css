@@ -61,6 +61,27 @@ button:active {
    else above is a continuous hover/press state). Slight overshoot (60% at
    1.03 before settling at 1) reads as a small bounce without being a full
    spring simulation. */
+/* Card depth: every card in the app was copied from one original pattern,
+   so they all share this exact class combination verbatim (confirmed by
+   grep across ~46 call sites) — a single attribute selector matching that
+   literal substring adds a soft resting shadow everywhere at once, the
+   same "one shared rule instead of touching every file" approach already
+   used above for the hover/active transition polish. One selector (not
+   three ANDed `[class*=...]` conditions) keeps specificity at a plain
+   class's level on purpose: activity-list-view.tsx's one row card already
+   escalates its own shadow on hover via a Tailwind utility
+   (`hover:shadow-lg hover:shadow-black/20`, specificity class+pseudo-class),
+   and this lower-specificity base rule lets that still win on hover instead
+   of silently pinning box-shadow at the resting value throughout. The color
+   is `strava-ink` (`#1f1a16`) as rgb, not plain black, so the shadow reads
+   as something this warm cream page would actually cast rather than a
+   stock dark-UI drop shadow. */
+[class*="rounded-2xl border border-neutral-800/80 bg-neutral-900/40"] {
+  box-shadow:
+    0 1px 2px rgba(31, 26, 22, 0.04),
+    0 10px 24px -14px rgba(31, 26, 22, 0.22);
+}
+
 @keyframes celebration-pop {
   0% {
     transform: scale(0.85);

@@ -180,17 +180,21 @@ export default async function RecordsPage() {
           <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-5">
             <div className="flex items-center gap-8">
               <div>
-                <p className="text-2xl font-bold tabular-nums text-neutral-100">
+                <p className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-2xl font-bold tabular-nums text-transparent">
                   {totalCount.toLocaleString(lang === "en" ? "en-US" : "th-TH")}
                 </p>
                 <p className="text-xs text-neutral-500">{t("totalActivities")}</p>
               </div>
               <div>
-                <p className="text-2xl font-bold tabular-nums text-neutral-100">{formatDistanceKm(totalDistanceM, unit, lang)}</p>
+                <p className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-2xl font-bold tabular-nums text-transparent">
+                  {formatDistanceKm(totalDistanceM, unit, lang)}
+                </p>
                 <p className="text-xs text-neutral-500">{t("totalDistance")}</p>
               </div>
               <div>
-                <p className="text-2xl font-bold tabular-nums text-neutral-100">{records.length}</p>
+                <p className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-2xl font-bold tabular-nums text-transparent">
+                  {records.length}
+                </p>
                 <p className="text-xs text-neutral-500">{t("sportTypes")}</p>
               </div>
             </div>
@@ -214,7 +218,9 @@ export default async function RecordsPage() {
             return (
             <div
               key={r.type}
-              className={`relative overflow-hidden rounded-2xl border bg-neutral-900/40 p-5 ${i === 0 && hasRealRanking ? `border-neutral-700 ring-1 ${color.ring}` : "border-neutral-800/80"}`}
+              className={`relative overflow-hidden rounded-2xl border bg-neutral-900/40 p-5 shadow-[0_1px_2px_rgba(31,26,22,0.04),0_10px_24px_-14px_rgba(31,26,22,0.22)] ${
+                i === 0 && hasRealRanking ? `border-neutral-700 ring-1 ${color.ring}` : "border-neutral-800/80"
+              }`}
             >
               {i === 0 && hasRealRanking && (
                 <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${color.from} ${color.to}`} />

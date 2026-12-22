@@ -1548,6 +1548,52 @@ achievements, activity detail, weight-training) เข้าถึงผ่า�
       ยืนยันว่าง), ไม่มี horizontal overflow ที่หน้าตั้งค่า (เทสด้วยฟอร์มอีเมล+รหัสผ่านเปิดอยู่ ซึ่งเป็นจุด
       ที่ยาวที่สุดของหน้า) — `npx tsc --noEmit`, `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมด
       ก่อน commit
+  - **Wave 4 — เพิ่มมิติ/เงาให้การ์ดทั่วแอพ + gradient text ให้ตัวเลขฮีโร่** — ผู้ใช้ถามแบบเปิดกว้างว่า
+    "ดำเนินการอะไรต่อเพิ่มได้ ให้โปรแกรมดูทันสมัยขึ้น" เสนอ 4 ทางเลือกผ่าน `AskUserQuestion` (เพิ่มมิติ/เงา,
+    loading skeleton, ตรวจสอบความสม่ำเสมอภาพรวม, รีเฟรชชุดไอคอน) ผู้ใช้เลือกตัวแรก
+    - **เงาการ์ด** — การ์ดทุกใบทั่วแอพ (~46 จุด) ก็อปมาจาก pattern เดียวกันเป๊ะ: `rounded-2xl border
+      border-neutral-800/80 bg-neutral-900/40` (ยืนยันด้วย grep) ตั้งใจแก้ด้วย **CSS rule เดียวที่
+      `globals.css`** แทนการไล่แก้ทีละไฟล์ (pattern เดียวกับ micro-interaction polish ด้านบน) ผ่าน
+      attribute selector จับ substring ตรง ๆ: `[class*="rounded-2xl border border-neutral-800/80
+      bg-neutral-900/40"]` — **ใช้ attribute selector ตัวเดียว (ไม่ใช่ 3 ตัว AND กัน) ตั้งใจ** เพราะ
+      specificity ของ 1 attribute selector (เทียบเท่า 1 class) ต่ำกว่า class+pseudo-class ที่
+      `activity-list-view.tsx`'s แถวกิจกรรมมีอยู่แล้วเอง (`hover:shadow-lg hover:shadow-black/20`) —
+      ถ้าใช้ 3 attribute selector ร่วมกัน specificity จะสูงกว่า แล้วจะไปบดบังเงาตอน hover ของจุดนั้นที่
+      ตั้งใจให้เด่นขึ้นตอน hover อยู่แล้ว ทำให้เงาค้างที่ค่าเดิมไม่ขยับ — สีเงาใช้ `strava-ink` (`#1f1a16`)
+      แปลงเป็น rgb แทนสีดำล้วน ให้เข้ากับธีมครีมอุ่น ๆ ของแอพมากกว่าเงาสไตล์ dark-UI ทั่วไป
+      - **จุดเดียวที่ selector ข้างบนไม่ครอบ (พบจากการตรวจ `matches()` จริงใน browser ไม่ใช่แค่เดา):
+        `records/page.tsx`'s การ์ดรายประเภทกีฬา** — className เป็น template literal ที่ต่อ border-color
+        แยกจาก token "border" (`` `relative overflow-hidden rounded-2xl border bg-neutral-900/40 p-5
+        ${ternary}` ``) ไม่ใช่ "border border-neutral-800/80" ติดกันเหมือนจุดอื่น เลยไม่ตรง substring ที่
+        ต้องการ — แก้แยกต่างหากด้วย Tailwind arbitrary-value utility
+        `shadow-[0_1px_2px_rgba(31,26,22,0.04),0_10px_24px_-14px_rgba(31,26,22,0.22)]` (ค่าเดียวกับใน
+        CSS rule เป๊ะ) ใส่ตรงในส่วน static ของ class string แทน — **ยืนยันว่าไม่ชนกับ `ring-1` ที่การ์ด
+        อันดับ 1 มีอยู่แล้ว** เพราะ Tailwind's `ring`/`shadow` utilities ทั้งคู่ compose กันผ่าน CSS
+        custom property คนละตัว (`--tw-ring-shadow`/`--tw-shadow`) แล้วค่อยรวมเป็น `box-shadow` เดียว
+        ไม่ใช่ override กันทั้งก้อน — ตรวจจริงด้วย `element.matches()`/`getComputedStyle` ใน Playwright
+        ก่อน-หลังแก้ ยืนยันทั้งการ์ดอันดับ 1 (มี ring) และการ์ดอื่น (ไม่มี ring) ได้ค่า box-shadow ผสมกัน
+        ถูกต้องทั้งคู่
+    - **Gradient text ให้ตัวเลขฮีโร่** — จำกัดเฉพาะจุดที่ตัวเลขเป็น element แยกจากหน่วย/ป้ายกำกับอยู่แล้ว
+      (ไม่ใช่ทุกตัวเลขใหญ่ในแอพ): `calorie-ring.tsx` (แคลอรี่วันนี้), `nutrition/page.tsx`'s BMI number,
+      `logging-streak-card.tsx`'s เลขสตรีค (ต้องห่อ `{currentStreak}` ที่เดิมเป็น bare text node ด้วย
+      `<span>` ใหม่ก่อนถึงจะใส่ gradient ได้), `water-log-card.tsx`'s น้ำรวมวันนี้,
+      `records/page.tsx`'s 3 สถิติสรุปบนสุด (กิจกรรม/ระยะทาง/ประเภท) — **ข้ามจุดที่ตัวเลข+หน่วยถูกรวมเป็น
+      string เดียวจาก i18n** (`water-log-card.tsx`/`nutrition/page.tsx`'s "เป้าหมายน้ำวันนี้" การ์ด ใช้
+      `t("liters", {value})` คืนทั้งประโยค "2.8 ลิตร" มาเป็นก้อนเดียว) เพราะแยกแค่ตัวเลขออกมาทำ gradient
+      ต้องเปลี่ยนโครงสร้าง i18n key เพิ่ม นอกขอบเขตของรอบขัดเงานี้
+      - `bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-transparent` — ใช้ shade
+        `orange-400`/`amber-400` ที่ `tailwind.config.ts` overrideไว้แล้วสำหรับ"ตัวอักษรบนพื้นครีม"
+        โดยเฉพาะ (ดูหัวข้อ "### 7. Accessibility" ด้านบน) **ไม่ใช่สีส้มแบรนด์ `#fc4c02` ดิบ ๆ** — คำนวณ
+        contrast ด้วยสูตร WCAG จริงก่อนเลือก: `#fc4c02` เป็นตัวอักษรบนพื้นครีมได้แค่ ~3.34:1 (ไม่ผ่าน 4.5:1)
+        เพราะเป็นสีที่ตั้งใจไว้สำหรับพื้นหลังทึบ+ตัวอักษรขาวทับ ไม่ใช่สำหรับใช้เป็นสีตัวอักษรเอง — ส่วน
+        `orange-400`/`amber-400` ผ่านทั้งคู่ (~4.65-4.70:1 กับพื้นหลังหน้า, คำนวณจุดกึ่งกลาง gradient ด้วย
+        ว่ายังผ่าน ~4.70:1 เช่นกัน ไม่ใช่แค่เช็คปลายทั้งสองข้าง) ตรงกับ margin "4.6+" ที่ทั้งแอพใช้เป็น
+        มาตรฐานอยู่แล้ว — reuse สองโทเคนที่ผ่านการ audit มาแล้วแทนการคิดค่าสีใหม่
+      - ทดสอบจริงด้วยการ seed user ที่มี streak 5 วัน + กิจกรรมวิ่ง 3 ครั้ง + เวทเทรนนิ่ง 1 ครั้ง เปิด
+        `/dashboard`, `/dashboard/nutrition`, `/dashboard/food`, `/dashboard/records` จริงผ่าน Playwright
+        ที่ 390px ยืนยันตัวเลขฮีโร่ทุกจุดเป็น gradient ส้ม→เหลืองอำพันอ่านออกชัดเจน, การ์ดทุกใบมีเงานุ่ม ๆ
+        เพิ่มมิติ, ไม่มี horizontal overflow ทั้ง 4 หน้า — `npx tsc --noEmit`, `npm run build`,
+        `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
   - **`?bg=transparent` เหมือนการ์ดแชร์กิจกรรมเดี่ยว** — เพิ่มตามคำขอผู้ใช้ในรอบถัดมา (เดิมมีแค่การ์ด
     กิจกรรมเดี่ยวที่ทำได้) เลือกได้จากแถบ "พื้นหลัง" (ทึบ/โปร่งใส) ในหน้า configurator
     (`summary-configurator.tsx`, เก็บ state `transparent` แยกจาก `fields`, ต่อ query param

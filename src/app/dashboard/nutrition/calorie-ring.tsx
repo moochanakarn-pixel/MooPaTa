@@ -35,7 +35,9 @@ export function CalorieRing({ eaten, target, locale }: { eaten: number; target: 
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-extrabold tracking-tight tabular-nums">{Math.round(eaten).toLocaleString(numberLocale)}</span>
+        <span className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-4xl font-extrabold tracking-tight tabular-nums text-transparent">
+          {Math.round(eaten).toLocaleString(numberLocale)}
+        </span>
         <span className="text-xs text-neutral-500">{t("fromTarget", { target: target.toLocaleString(numberLocale) })}</span>
         <span className={`mt-1 text-xs font-medium ${over ? "text-amber-400" : "text-neutral-400"}`}>
           {over

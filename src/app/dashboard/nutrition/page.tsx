@@ -85,7 +85,9 @@ function BmiGauge({ weightKg, heightCm }: { weightKg: number; heightCm: number }
     <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-5">
       <h2 className="mb-3 font-medium">{t("bmiTitle")}</h2>
       <div className="mb-4 flex items-baseline gap-2">
-        <span className="text-3xl font-extrabold tabular-nums">{bmi.toFixed(1)}</span>
+        <span className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-3xl font-extrabold tabular-nums text-transparent">
+          {bmi.toFixed(1)}
+        </span>
         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${BMI_BADGE_STYLE[category]}`}>{t(`bmiCategory.${category}`)}</span>
       </div>
       <div className="relative mb-4 h-2 w-full rounded-full" style={{ background: "linear-gradient(to right, #38bdf8, #22c55e, #eab308, #f97316, #ef4444)" }}>

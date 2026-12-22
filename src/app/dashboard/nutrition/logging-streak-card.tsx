@@ -26,7 +26,8 @@ export function LoggingStreakCard({
       <p className="mb-1 text-xs text-neutral-500">{t("currentFoodStreakLabel")}</p>
       <p className="mb-4 flex items-baseline gap-2 text-2xl font-extrabold">
         <span>🔥</span>
-        {currentStreak} <span className="text-sm font-normal text-neutral-500">{t("days")}</span>
+        <span className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text tabular-nums text-transparent">{currentStreak}</span>{" "}
+        <span className="text-sm font-normal text-neutral-500">{t("days")}</span>
       </p>
 
       <div className="mb-4 grid grid-cols-2 gap-3 text-sm">
