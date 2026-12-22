@@ -1106,6 +1106,9 @@ export function FoodLogView({
 
             const isExpanded = expandedGroups.has(row.label);
             const groupCalories = row.entries.reduce((sum, e) => sum + e.calories, 0);
+            const groupProteinG = row.entries.reduce((sum, e) => sum + e.proteinG, 0);
+            const groupCarbG = row.entries.reduce((sum, e) => sum + e.carbG, 0);
+            const groupFatG = row.entries.reduce((sum, e) => sum + e.fatG, 0);
             return (
               <li key={`group:${row.label}`} className="rounded-xl border border-neutral-800/80 bg-neutral-900/40">
                 <button
@@ -1122,7 +1125,8 @@ export function FoodLogView({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-neutral-200">{row.label}</p>
                     <p className="mt-1 text-xs text-neutral-500">
-                      {t("groupItemCount", { count: row.entries.length })} · {Math.round(groupCalories)} kcal
+                      {t("groupItemCount", { count: row.entries.length })} · {Math.round(groupCalories)} kcal ·{" "}
+                      {Math.round(groupProteinG)}p / {Math.round(groupCarbG)}c / {Math.round(groupFatG)}f
                     </p>
                   </div>
                   <svg
