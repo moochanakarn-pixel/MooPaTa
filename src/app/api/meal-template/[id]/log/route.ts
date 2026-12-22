@@ -37,6 +37,16 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   // "one meal," not several logged microseconds apart.
   const sharedLoggedAt = loggedAt ?? new Date();
 
+  // Groups the logged rows under the template's own name in the diary —
+  // the exact same multi-component-dish situation groupLogEntriesByLabel
+  // (src/lib/food.ts) was built for the photo-scan import, just arriving
+  // via a different path. Only when there's actually >1 item to group
+  // (mirrors the same rule PhotoMealPanel follows — a 1-item template has
+  // nothing to collapse with, and FoodLog.groupLabel's own schema comment
+  // only promises this for the photo-scan case because this path was
+  // missed when that feature was first built).
+  const groupLabel = template.items.length > 1 ? template.name : null;
+
   await db.foodLog.createMany({
     data: template.items.map((item) => ({
       userId,
@@ -44,6 +54,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       grams: item.grams,
       mealType,
       loggedAt: sharedLoggedAt,
+      groupLabel,
     })),
   });
 

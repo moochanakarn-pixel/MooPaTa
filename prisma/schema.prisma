@@ -245,16 +245,18 @@ model FoodLog {
   grams    Float
   loggedAt DateTime  @default(now())
   mealType MealType?
-  // Set only by the photo-scan AI import (PhotoMealPanel) when it produced
-  // more than one row from a single photo (e.g. scanning a bowl of ramen
-  // gives separate "soup"/"noodles"/"pork" rows) — every row from that one
-  // scan gets the same dish name here, so the diary can show them collapsed
-  // under "1 dish" first instead of as unrelated-looking rows. Null for
-  // every other way a FoodLog gets created (manual add, catalog pick,
-  // favorites/frequent menu, meal templates, repeat, copy-day, paste-based
-  // AI import) — none of those produce components of one dish that need
-  // regrouping. See groupLogEntriesByLabel in src/lib/food.ts for how this
-  // is turned into a collapsible group in the diary UI.
+  // Set on every row created together as components of one dish/meal, so
+  // the diary can show them collapsed under one name first instead of as
+  // unrelated-looking rows — set by the photo-scan AI import (PhotoMealPanel,
+  // e.g. scanning a bowl of ramen gives separate "soup"/"noodles"/"pork"
+  // rows sharing the dish name the vision model guessed) and by logging a
+  // saved meal template with >1 item (/api/meal-template/[id]/log, sharing
+  // the template's own name). Null for every other way a FoodLog gets
+  // created (manual add, catalog pick, favorites/frequent menu, repeat,
+  // copy-day, paste-based AI import) since none of those produce more than
+  // one row representing parts of the same meal in one request. See
+  // groupLogEntriesByLabel in src/lib/food.ts for how this is turned into a
+  // collapsible group in the diary UI.
   groupLabel String? @db.VarChar(100)
 
   userId String

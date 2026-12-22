@@ -122,11 +122,13 @@ export const MEAL_TYPE_LABEL: Record<string, string> = {
 };
 
 // Groups same-day food-log rows that share a non-null groupLabel (set once,
-// at save time, by the photo-scan AI import — see PhotoMealPanel and
-// FoodLog.groupLabel's schema comment) into one collapsible row, so a
-// multi-component dish (scanning a bowl of ramen produces separate
-// "soup"/"noodles"/"pork" rows) reads as "1 dish" first, with its parts one
-// tap away, instead of several unrelated-looking rows.
+// at save time, by the photo-scan AI import or by logging a multi-item meal
+// template — see PhotoMealPanel/MealTemplate and FoodLog.groupLabel's
+// schema comment) into one collapsible row, so a multi-component meal
+// (scanning a bowl of ramen produces separate "soup"/"noodles"/"pork" rows;
+// logging the "มื้อเช้าปกติ" template logs its items the same way) reads
+// as "1 dish" first, with its parts one tap away, instead of several
+// unrelated-looking rows.
 //
 // Grouping is by the label text alone, not a unique per-scan token — the
 // simplest option that needs no extra column and never produces a wrong
