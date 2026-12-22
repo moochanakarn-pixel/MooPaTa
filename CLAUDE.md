@@ -3003,7 +3003,23 @@ achievements, activity detail, weight-training) เข้าถึงผ่า�
   ("ESM file cannot be loaded by `require`") เปลี่ยนนามสกุลเป็น `.mts` ให้ Node/Vite โหลดเป็น ESM ตรง ๆ
   แก้ปัญหานี้ได้ทันที
 - Deploy จริงอยู่บน **Windows Server** ผ่าน `nssm` (`D:\Projectphp\MooPaTa`, service ชื่อ `MooPaTa`)
-  — คนละ workflow กับ dev/test ที่นี่ (Linux) ดู `DEPLOY-WINDOWS.md` สำหรับขั้นตอน deploy ฉบับเต็ม
+  — คนละ workflow กับ dev/test ที่นี่ (Linux) ดู `DEPLOY-WINDOWS.md` สำหรับขั้นตอน deploy ฉบับเต็ม —
+  **checklist คำสั่ง deploy รอบถัดไป (ตรงกับ `DEPLOY-WINDOWS.md`'s "10. Deploying updates later" เป๊ะ,
+  คัดลอกมาไว้ตรงนี้ด้วยเพราะเคยลืม `prisma migrate deploy` ไปขั้นหนึ่งตอน deploy จริง — ไม่มีผลกระทบ
+  รอบนั้นเพราะ diff ไม่มีไฟล์ schema เลย แต่โชคดีไม่ใช่ขั้นตอนที่ถูกต้อง):**
+  ```
+  cd D:\Projectphp\MooPaTa
+  nssm stop MooPaTa
+  git checkout -- package-lock.json
+  git pull origin claude/moopta-strava-huawei-integration-nlcpb5
+  npm install
+  npx prisma migrate deploy
+  npm run build
+  nssm start MooPaTa
+  ```
+  **ห้ามข้าม `npx prisma migrate deploy` แม้คิดว่ารอบนี้ไม่มีแก้ schema** — รันแล้วไม่มี migration
+  ค้างก็แค่ขึ้น "No pending migrations" เฉย ๆ ไม่มีผลเสีย แต่ถ้าลืมตอนที่มีจริงจะเจอ error แบบ
+  `column ... does not exist` ทันทีที่ผู้ใช้เปิดแอพ
 - ข้อความ UI ของแอพเกือบทั้งหมดสลับ TH/EN ได้จริงผ่าน `next-intl` แล้ว (ดู "### 5. ภาษา (i18n)" สำหรับ
   รายชื่อหน้าทั้งหมด) — เหลือแค่จุดที่ตั้งใจไม่แปล (AI-import prompt, ข้อความ error จาก API, อีเมล,
   ข้อความในรูปการ์ดแชร์ Satori, ข้อมูลที่ผู้ใช้พิมพ์เอง) — comment ในโค้ดเป็นอังกฤษเป็นหลัก อธิบาย
