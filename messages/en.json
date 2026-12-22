@@ -188,6 +188,8 @@
     "diary": {
       "eatenToday": "Eaten today",
       "selectedDaySummary": "Selected day summary",
+      "downloadTodaySummary": "Download today's summary (great for your coach)",
+      "downloadSelectedDaySummary": "Download this day's summary (great for your coach)",
       "unitDefault": "piece",
       "nutrients": {
         "calories": "Calories",

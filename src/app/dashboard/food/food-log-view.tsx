@@ -23,6 +23,7 @@ import { ImportMealPanel } from "./import-meal-panel";
 import { NutrientOverview, type CustomPage, type NutrientPage } from "./nutrient-overview";
 import { PhotoMealPanel } from "./photo-meal-panel";
 import { Button } from "@/components/button";
+import { QuickDownloadSheet } from "../quick-download-sheet";
 
 export interface PersonalFood extends Per100g {
   id: string;
@@ -129,6 +130,7 @@ export function FoodLogView({
   mealTemplates: MealTemplateSummary[];
 }) {
   const t = useTranslations("food.diary");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const gUnit = locale === "en" ? "g" : "ก.";
   const mgUnit = locale === "en" ? "mg" : "มก.";
@@ -699,6 +701,35 @@ export function FoodLogView({
       <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-5">
         <p className="mb-1 text-center text-xs text-neutral-500">{isToday ? t("eatenToday") : t("selectedDaySummary")}</p>
         <NutrientOverview pages={nutrientPages} extraPage={micronutrientPage} />
+        {/* One downloadable image from the calorie ring down through every
+            food logged that day (grouped by meal) — the same daily-summary
+            share card already built for /dashboard/summary (see CLAUDE.md's
+            "foodlist" field, added specifically for "send today's food to my
+            coach"), just reached directly from the diary with today's/the
+            viewed day's date and that field set pre-selected, instead of
+            making someone navigate to the configurator and rebuild the same
+            3 toggles every time. A real screenshot of this page was
+            deliberately not used: the diary has edit/delete icons and
+            buttons that aren't meant to be captured, while this route
+            renders a clean card with nothing but the numbers. */}
+        <div className="mt-3 flex justify-center border-t border-neutral-800/80 pt-3">
+          <QuickDownloadSheet
+            triggerLabel={isToday ? t("downloadTodaySummary") : t("downloadSelectedDaySummary")}
+            triggerClassName="text-xs text-neutral-500 transition hover:text-neutral-300"
+            sheetTitle={isToday ? t("downloadTodaySummary") : t("downloadSelectedDaySummary")}
+            languageLabel={tc("language")}
+            hideLogoLabel={tc("hideLogo")}
+            downloadLabel={tc("downloadImage")}
+            shareLabel={tc("share")}
+            generatingLabel={tc("generatingImage")}
+            downloadFailedLabel={tc("downloadFailed")}
+            previewLoadingLabel={tc("loadingPreview")}
+            previewAlt={isToday ? t("downloadTodaySummary") : t("downloadSelectedDaySummary")}
+            closeLabel={tc("close")}
+            defaultLang={locale === "en" ? "en" : "th"}
+            hrefBase={`/api/share/daily-summary?date=${viewDate}&fields=cal,macro,foodlist`}
+          />
+        </div>
       </div>
 
       {showImport && <ImportMealPanel onClose={() => setShowImport(false)} viewDate={viewDate} isToday={isToday} />}
