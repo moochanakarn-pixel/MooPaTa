@@ -41,12 +41,29 @@ export class FoodPhotoAnalysisError extends Error {}
 
 export type ImageMediaType = "image/jpeg" | "image/png" | "image/webp";
 
+// Optional free-text context the user types in before analyzing (e.g. "กิน
+// ไปแค่ 2 แผ่นจากทั้งห่อ 10 แผ่น") — a photo alone can't show how much of a
+// multi-serving item was actually eaten, so this lets the user correct what
+// the photo would otherwise make the model guess at. Appended as a second
+// paragraph rather than interpolated into PROMPT's body so the instruction
+// to prefer it over what's visible stays a fixed, non-user-controlled
+// sentence — the quoted note itself is the only user-controlled part of the
+// final prompt text.
+function buildPromptText(userNote: string | null): string {
+  if (!userNote) return PROMPT;
+  return `${PROMPT}\n\nผู้ใช้พิมพ์ข้อมูลเพิ่มเติมเกี่ยวกับรูปนี้ไว้ว่า: "${userNote}"\nใช้ข้อมูลนี้ปรับปริมาณ/การตีความรูปให้ตรงกับที่ผู้ใช้อธิบาย (เช่น กินไปแค่บางส่วนจากที่เห็นในรูปทั้งหมด ปริมาณจริงต่างจากที่ดูด้วยตาเปล่า) แทนที่จะประมาณจากภาพอย่างเดียว — ถ้าข้อมูลนี้ขัดกับสิ่งที่เห็นในรูป ให้เชื่อข้อมูลที่ผู้ใช้พิมพ์มากกว่า เพราะผู้ใช้รู้บริบทจริงที่รูปเดียวบอกไม่ได้หมด`;
+}
+
 // Returns rows in the exact ParsedFoodRow shape the paste-based import flow
 // uses, so the UI's editable-rows-and-save code can treat a photo result and
 // a pasted-text result identically. hasRealGrams is always true here — a
 // vision estimate always gives *some* weight, unlike a pasted table that may
 // have no weight column at all for a serving like "1 scoop of whey".
-export async function analyzeFoodPhoto(imageBase64: string, mediaType: ImageMediaType): Promise<ParsedFoodRow[]> {
+export async function analyzeFoodPhoto(
+  imageBase64: string,
+  mediaType: ImageMediaType,
+  userNote: string | null = null,
+): Promise<ParsedFoodRow[]> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new FoodPhotoAnalysisError("missing_api_key");
   }
@@ -64,7 +81,7 @@ export async function analyzeFoodPhoto(imageBase64: string, mediaType: ImageMedi
         role: "user",
         content: [
           { type: "image", source: { type: "base64", media_type: mediaType, data: imageBase64 } },
-          { type: "text", text: PROMPT },
+          { type: "text", text: buildPromptText(userNote) },
         ],
       },
     ],

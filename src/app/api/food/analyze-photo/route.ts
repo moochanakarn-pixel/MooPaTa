@@ -7,6 +7,12 @@ import { getSessionUserId } from "@/lib/session";
 // raw bytes by ~4/3, so 7MB raw caps out around 9.3MB encoded.
 const MAX_BYTES = 7 * 1024 * 1024;
 
+// Quietly trimmed/truncated rather than rejecting the whole request —
+// same convention as Activity.notes (optionalNotes() in
+// activity-validation.ts): a note cut off at the end is easy to notice and
+// retype, unlike a silently-wrong calorie estimate.
+const MAX_NOTE_LENGTH = 300;
+
 // Sniffs the real file signature rather than trusting the client's declared
 // type — same pattern as avatar-storage.ts/progress-photo-storage.ts.
 function sniffImageType(buf: Buffer): ImageMediaType | null {
@@ -37,8 +43,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "invalid_type" }, { status: 400 });
   }
 
+  const noteRaw = form?.get("note");
+  const note = typeof noteRaw === "string" ? noteRaw.trim().slice(0, MAX_NOTE_LENGTH) : "";
+
   try {
-    const items = await analyzeFoodPhoto(buf.toString("base64"), mediaType);
+    const items = await analyzeFoodPhoto(buf.toString("base64"), mediaType, note || null);
     return NextResponse.json({ items });
   } catch (err) {
     if (err instanceof FoodPhotoAnalysisError) {

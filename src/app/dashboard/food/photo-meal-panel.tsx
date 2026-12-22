@@ -77,21 +77,42 @@ export function PhotoMealPanel({
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Photo sits here (not sent yet) between selection and pressing "วิเคราะห์"
+  // so the user can type a note first — e.g. "กินไปแค่ 2 แผ่นจากทั้งห่อ 10
+  // แผ่น" — that the AI call below includes alongside the image. Without
+  // this pending step the old code fired the AI call the instant a file was
+  // picked, with no way to tell it anything the photo itself can't show.
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(null);
+  const [note, setNote] = useState("");
 
-  async function handlePhoto(file: File) {
+  function clearPending() {
+    setPendingPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setPendingFile(null);
+    setNote("");
+  }
+
+  async function handlePhoto(file: File, noteText: string) {
     setError(null);
     setAnalyzing(true);
     try {
       const form = new FormData();
       form.append("photo", file);
+      if (noteText.trim()) form.append("note", noteText.trim());
       const res = await fetch("/api/food/analyze-photo", { method: "POST", body: form });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        // Keep pendingFile/note on failure so the user can just retry
+        // instead of re-picking the photo and retyping the note.
         setError(errorMessage(data.error ?? ""));
         return;
       }
       const items: ParsedFoodRow[] = data.items ?? [];
       setRows(toEditable(items));
+      clearPending();
       if (items.length === 0) {
         setError("ไม่พบอาหารในรูปนี้ ลองถ่ายใหม่ให้เห็นอาหารชัดเจนขึ้น");
       }
@@ -104,7 +125,14 @@ export function PhotoMealPanel({
 
   function onFileInputChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (file) handlePhoto(file);
+    if (file) {
+      setPendingPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(file);
+      });
+      setPendingFile(file);
+      setError(null);
+    }
     e.target.value = "";
   }
 
@@ -184,6 +212,35 @@ export function PhotoMealPanel({
                 <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
               </svg>
               <span className="text-xs text-neutral-400">กำลังวิเคราะห์รูป...</span>
+            </div>
+          ) : pendingFile ? (
+            <div className="rounded-xl border border-neutral-700 p-3">
+              {pendingPreviewUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- local blob: preview, next/image can't load it
+                <img src={pendingPreviewUrl} alt="" className="mb-3 max-h-48 w-full rounded-lg object-contain" />
+              )}
+              <label className="mb-1 block text-xs text-neutral-400">
+                หมายเหตุเพิ่มเติม (ไม่บังคับ) — บอก AI ถ้ากินจริงไม่เท่ากับที่เห็นในรูปทั้งหมด
+              </label>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={300}
+                rows={2}
+                placeholder='เช่น "ขนมปังห่อนี้มี 10 แผ่น กินไปแค่ 2 แผ่นในมื้อนี้"'
+                className={`${INPUT_CLASS} resize-none`}
+              />
+              <div className="mt-2 flex gap-2">
+                <button
+                  onClick={() => handlePhoto(pendingFile, note)}
+                  className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
+                >
+                  วิเคราะห์
+                </button>
+                <button onClick={clearPending} className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600">
+                  ยกเลิก
+                </button>
+              </div>
             </div>
           ) : (
             <div className="flex gap-2">
