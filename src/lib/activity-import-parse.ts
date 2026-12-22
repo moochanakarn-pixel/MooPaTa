@@ -109,8 +109,11 @@ const BEST_PACE_LINE = /^(?:เพซที่ดีที่สุด|เพซ
 // between what the type expects and what the AI actually wrote (e.g. a
 // bare number for a run, or "mm:ss" for cycling) is ambiguous enough that
 // guessing wrong would silently store a nonsense figure, so it's skipped
-// (returns null) rather than guessed at.
-function parseBestSpeedMs(raw: string, type: string | null): number | null {
+// (returns null) rather than guessed at. Exported so activity-photo-
+// analyze.ts (the direct-vision photo-import path) can reuse the exact same
+// conversion for the raw pace/speed text its own prompt asks the model for,
+// instead of re-deriving the mm:ss-vs-km/h dispatch a second time.
+export function parseBestSpeedMs(raw: string, type: string | null): number | null {
   const paceUnitMeters = type === "Run" ? 1000 : type === "Swim" ? 100 : null;
   const mmss = raw.match(/^(\d+):(\d{1,2})/);
   if (paceUnitMeters !== null) {

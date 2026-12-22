@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { parseActivityText } from "@/lib/activity-import-parse";
+import { parseActivityText, type ParsedActivity } from "@/lib/activity-import-parse";
 import type { Celebration } from "@/lib/achievements";
 import { LOGGABLE_ACTIVITY_TYPES } from "@/lib/activity-types";
 import { estimateCalories, type Intensity } from "@/lib/calorie-estimate";
@@ -354,10 +354,22 @@ export function LogActivityForm({
     return kmh / 3.6;
   }
 
-  const [mode, setMode] = useState<"manual" | "import">("manual");
+  const [mode, setMode] = useState<"manual" | "import" | "photo">("manual");
   const [pasteText, setPasteText] = useState("");
   const [copied, setCopied] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
+
+  // Photo-import state (mirrors photo-meal-panel.tsx's pending-preview
+  // pattern): a captured/picked screenshot sits here, unsent, until the
+  // user presses "วิเคราะห์" — giving them a chance to add a note first
+  // (e.g. "ตัวเลข HR โซนนี้ไม่ตรง ใช้ตัวที่หน้าสรุปแทน") the same way
+  // PhotoMealPanel's note field does for food photos.
+  const noteInputId = useId();
+  const [photoPendingFile, setPhotoPendingFile] = useState<File | null>(null);
+  const [photoPendingPreviewUrl, setPhotoPendingPreviewUrl] = useState<string | null>(null);
+  const [photoNote, setPhotoNote] = useState("");
+  const [photoAnalyzing, setPhotoAnalyzing] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   // Keyed by trimmed+lowercased name, same normalization getExerciseStats
   // uses server-side, so a row typed with different casing/spacing still
@@ -392,8 +404,16 @@ export function LogActivityForm({
     }
   }
 
-  function applyParsedText() {
-    const parsed = parseActivityText(pasteText);
+  // Shared by both AI-import paths (paste-based below, and the photo-based
+  // one further down) — takes an already-parsed ParsedActivity and fills
+  // the same editable form fields either one produces, so the photo path
+  // doesn't need to re-implement any of this field-filling/more-info-
+  // opening logic, just produce the same shape parseActivityText() does.
+  // Returns whether anything was actually filled in, since the two callers
+  // show that "nothing parsed" notice through different state (shared
+  // `importNotice` for paste, a separate `photoError` for photo) and switch
+  // mode differently on success.
+  function applyParsed(parsed: ParsedActivity): boolean {
     if (parsed.type && TYPES.some((opt) => opt.value === parsed.type)) setType(parsed.type);
     if (parsed.durationMin !== null) setDurationMin(String(parsed.durationMin));
     if (parsed.distanceKm !== null) setDistanceKm(String(parsed.distanceKm));
@@ -456,10 +476,7 @@ export function LogActivityForm({
       parsed.rpe !== null ||
       parsed.notes !== null ||
       parsed.exercises.length > 0;
-    if (!gotAnything) {
-      setImportNotice(t("importNoData"));
-      return;
-    }
+    if (!gotAnything) return false;
     // Force the "more info" <details> open if AI-import filled any of the
     // fields inside it — otherwise it can silently stay collapsed (e.g.
     // editing an activity that had none of them set yet) and the user has
@@ -476,8 +493,91 @@ export function LogActivityForm({
     ) {
       setMoreInfoOpen(true);
     }
+    return true;
+  }
+
+  function applyParsedText() {
+    const gotAnything = applyParsed(parseActivityText(pasteText));
+    if (!gotAnything) {
+      setImportNotice(t("importNoData"));
+      return;
+    }
     setImportNotice(null);
     setMode("manual");
+  }
+
+  function clearPhotoPending() {
+    setPhotoPendingPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setPhotoPendingFile(null);
+    setPhotoNote("");
+    // Also clears a stale failure message from the attempt being
+    // abandoned — same fix as photo-meal-panel.tsx's clearPending(): the
+    // failure path below never calls this (it keeps the pending file/note
+    // so the user can retry), so this never hides an error the user
+    // hasn't actually dismissed yet.
+    setPhotoError(null);
+  }
+
+  function onPhotoFileInputChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) {
+      setPhotoPendingPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(file);
+      });
+      setPhotoPendingFile(file);
+      setPhotoError(null);
+    }
+    e.target.value = "";
+  }
+
+  function photoErrorMessage(code: string): string {
+    switch (code) {
+      case "ai_not_configured":
+        return t("photoAiNotConfigured");
+      case "too_large":
+        return t("photoTooLarge");
+      case "invalid_type":
+      case "invalid_file":
+        return t("photoInvalidFile");
+      case "rate_limited":
+        return t("photoRateLimited");
+      default:
+        return t("photoAnalyzeFailed");
+    }
+  }
+
+  async function analyzePhoto(file: File, noteText: string) {
+    setPhotoError(null);
+    setPhotoAnalyzing(true);
+    try {
+      const form = new FormData();
+      form.append("photo", file);
+      if (noteText.trim()) form.append("note", noteText.trim());
+      const res = await fetch("/api/activity/analyze-photo", { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        // Keep photoPendingFile/photoNote on failure so the user can just
+        // retry instead of re-picking the photo and retyping the note.
+        setPhotoError(photoErrorMessage(data.error ?? ""));
+        return;
+      }
+      const parsed: ParsedActivity = data.parsed;
+      const gotAnything = applyParsed(parsed);
+      clearPhotoPending();
+      if (!gotAnything) {
+        setPhotoError(t("photoNoData"));
+        return;
+      }
+      setMode("manual");
+    } catch {
+      setPhotoError(t("photoAnalyzeFailed"));
+    } finally {
+      setPhotoAnalyzing(false);
+    }
   }
 
   function addExerciseRow() {
@@ -659,7 +759,86 @@ export function LogActivityForm({
         >
           {t("modeImport")}
         </button>
+        <button
+          onClick={() => setMode("photo")}
+          className={`rounded-md px-2.5 py-1 font-medium transition ${
+            mode === "photo" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
+          }`}
+        >
+          {t("modePhoto")}
+        </button>
       </div>
+
+      {mode === "photo" && (
+        <div className="space-y-2">
+          <p className="text-xs text-neutral-400">{t("photoIntro")}</p>
+          {photoAnalyzing ? (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-8 text-center">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 animate-spin text-neutral-400">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeOpacity="0.25" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              </svg>
+              <span className="text-xs text-neutral-400">{t("photoAnalyzing")}</span>
+            </div>
+          ) : photoPendingFile ? (
+            <div className="rounded-xl border border-neutral-700 p-3">
+              {photoPendingPreviewUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- local blob: preview, next/image can't load it
+                <img src={photoPendingPreviewUrl} alt={t("photoPreviewAlt")} className="mb-3 max-h-48 w-full rounded-lg object-contain" />
+              )}
+              <label htmlFor={noteInputId} className="mb-1 block text-xs text-neutral-400">
+                {t("photoNoteLabel")}
+              </label>
+              <textarea
+                id={noteInputId}
+                value={photoNote}
+                onChange={(e) => setPhotoNote(e.target.value)}
+                maxLength={300}
+                rows={2}
+                placeholder={t("photoNotePlaceholder")}
+                className={`${INPUT_CLASS} resize-none`}
+              />
+              <div className="mt-2 flex gap-2">
+                <button
+                  onClick={() => analyzePhoto(photoPendingFile, photoNote)}
+                  className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
+                >
+                  {t("photoAnalyzeButton")}
+                </button>
+                <button onClick={clearPhotoPending} className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600">
+                  {t("photoCancelButton")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <label className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-6 text-center transition hover:border-neutral-600 hover:bg-neutral-800/30">
+                <svg viewBox="0 0 20 20" fill="none" className="h-6 w-6 text-neutral-500">
+                  <path
+                    d="M4 8a2 2 0 0 1 2-2h1.5l1-1.5h7l1 1.5H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="12" cy="13" r="3.2" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+                <span className="text-xs text-neutral-400">{t("photoTakePhoto")}</span>
+                <input type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhotoFileInputChange} />
+              </label>
+              <label className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-6 text-center transition hover:border-neutral-600 hover:bg-neutral-800/30">
+                <svg viewBox="0 0 20 20" fill="none" className="h-6 w-6 text-neutral-500">
+                  <rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                  <circle cx="7.5" cy="8.5" r="1.4" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M5 14l3.3-3.3a1.5 1.5 0 0 1 2.1 0L15 15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="text-xs text-neutral-400">{t("photoChooseFromGallery")}</span>
+                <input type="file" accept="image/*" className="hidden" onChange={onPhotoFileInputChange} />
+              </label>
+            </div>
+          )}
+          {photoError && <p className="text-xs text-amber-400">{photoError}</p>}
+        </div>
+      )}
 
       {mode === "import" && (
         <div className="space-y-2">

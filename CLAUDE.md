@@ -1949,6 +1949,73 @@ achievements, activity detail, weight-training) เข้าถึงผ่า�
     `parseActivityText` (`src/lib/activity-import-parse.ts`) เติมประเภท/ระยะเวลา/ระยะทาง/แคลอรี่/
     หัวใจ/เคเดนซ์เฉลี่ย/หมายเหตุ และถ้าเป็นเวทเทรนนิ่งเติมรายการท่า (ตาราง "ชื่อท่า | เซ็ท | ครั้ง |
     น้ำหนัก") ต่อท้ายรายการเดิมด้วย — ไม่เรียก vision API เอง เหมือนฟีเจอร์ AI-import อื่น ๆ ในแอพ
+  - **"ถ่ายรูป (AI)" — โหมดที่ 3 ของฟอร์มบันทึกกิจกรรม เรียก vision API ตรง ๆ แบบเดียวกับ "ถ่ายรูปอาหาร
+    (AI)"** — ผู้ใช้ถามว่า "ตรงบันทึกกิจกรรม ถ้าให้ถ่ายรูปแล้วทำเหมือนอาหารได้มั้ย เช่นเอากิจกรรมที่ทำใน
+    วันนั้นเเคปรูปสถิติส่งให้แล้วเเปลงค่าเป็นค่าที่พร้อมนำเข้า" หลังจากเพิ่งได้ใช้ "ถ่ายรูปอาหาร (AI)" —
+    ต่างจาก "นำเข้าจาก AI" ข้างบน (paste-based, ฟรี) ตรงที่ไม่ต้องคัดลอก prompt ไปถามเองแล้ววางคำตอบกลับมา
+    แค่ถ่าย/เลือกรูปสรุปกิจกรรมจากแอพนาฬิกา (หรือสมุดบันทึก) แล้วเซิร์ฟเวอร์เรียก Claude vision ให้ตรง ๆ
+    — **จุดที่ 2 ในแอพที่เสียเงินค่า AI จริงต่อการใช้งาน** (เจ้าของแอพจ่าย ต่อจาก "ถ่ายรูปอาหาร (AI)")
+    - **`src/lib/activity-photo-analyze.ts`** — โครงเดียวกับ `food-photo-analyze.ts` เป๊ะ:
+      `client.messages.parse()` + `output_config: { effort: "low", format: zodOutputFormat(...) }`,
+      โมเดล `claude-haiku-5-5`, ตรวจ `ANTHROPIC_API_KEY` ก่อนสร้าง client เสมอ (throw
+      `ActivityPhotoAnalysisError("missing_api_key")` ถ้าไม่มี) — คืนค่าตรงชนิด `ParsedActivity` เดียวกับ
+      ที่ `parseActivityText` (paste-based) ใช้ ให้ฝั่งฟอร์มเรียก field-filling logic ตัวเดียวกันได้โดย
+      ไม่ต้องเขียนซ้ำ — **Zod schema แยก `bestPaceRaw: string` ออกจาก `maxSpeedMs` โดยตั้งใจ** (ให้โมเดล
+      ตอบข้อความดิบตามที่เห็นในรูป เช่น "5:30" หรือ "25.3" แทนที่จะให้โมเดลแปลงหน่วยเอง) แล้วแปลงเป็น m/s
+      ที่ฝั่งเซิร์ฟเวอร์ผ่าน `parseBestSpeedMs()` ตัวเดียวกับที่ paste-based ใช้ (export เพิ่มจาก
+      `activity-import-parse.ts` ให้เรียกใช้ซ้ำได้) — เหตุผลเดียวกับที่ comment ของ `BEST_PACE_LINE`/
+      `parseBestSpeedMs` อธิบายไว้อยู่แล้ว: ความหมายของตัวเลขขึ้นกับ `type` (mm:ss ต่อกม./100ม. ถ้าวิ่ง/
+      ว่ายน้ำ, กม./ชม. เฉย ๆ ถ้าอื่น) ให้โมเดล vision เป็นฝ่ายแปลงหน่วยเองมีความเสี่ยงแปลงผิดแบบเงียบ ๆ
+      เหมือนกับที่ comment นั้นเตือนไว้ — `type` จำกัดเป็น enum ของ `LOGGABLE_ACTIVITY_TYPES` ใน schema
+      ตรง ๆ (กันโมเดลตอบ type แปลก ๆ ที่ฟอร์มไม่รู้จัก) — prompt สั้นกว่า `AI_PROMPT_TEMPLATE` (paste
+      prompt) มากเพราะไม่ต้องสอนรูปแบบข้อความตอบกลับ (structured output บังคับรูปแบบให้แล้วโดย schema)
+      แค่บอกให้อ่านค่าตรงตามรูปไม่ต้องเดาเติม + แยกเป็นเซ็ทจริงถ้าเป็นพีระมิด/drop set — **ไม่ได้ใส่หลัก
+      safety margin เหมือน food-photo-analyze.ts** เพราะ `AI_PROMPT_TEMPLATE` (paste-based) เดิมก็ไม่เคย
+      มีประโยคนี้สำหรับกิจกรรมเลย (ต่างจาก prompt อาหารที่มีมาก่อนแล้ว) ไม่ได้เพิ่มพฤติกรรมใหม่ที่ paste
+      path ไม่เคยทำ
+    - **`POST /api/activity/analyze-photo`** — โครงเดียวกับ `/api/food/analyze-photo` เป๊ะ (auth-gate,
+      sniff file signature, จำกัด 7MB, ตัดหมายเหตุที่ 300 ตัวอักษรเงียบ ๆ, error handling แบบ
+      most-specific-first สำหรับ `Anthropic.RateLimitError`) คืน `{ parsed: ParsedActivity }` แทน
+      `{ items: [...] }` (คนละ response shape เพราะคนละข้อมูล)
+    - **`log-activity-form.tsx`'s `applyParsedText()` แยกเป็น `applyParsed(parsed: ParsedActivity):
+      boolean` (pure field-filling, reuse ได้ทั้ง 2 ทาง) + wrapper บาง ๆ ของแต่ละทาง** — paste-based
+      เรียก `applyParsed(parseActivityText(pasteText))` แล้วจัดการ `importNotice`/`setMode("manual")`
+      เอง, photo-based เรียก `applyParsed(parsed)` จาก response ของ route ข้างบนแล้วจัดการ
+      `photoError`/`setMode("manual")` ของตัวเอง (คนละ notice state เพราะคนละ UI block) — `applyParsed`
+      คืน `boolean` (มีอะไรถูกเติมจริงมั้ย) ให้ทั้งสอง wrapper ตัดสินใจเองว่าจะโชว์ "ไม่มีข้อมูล" ยังไง
+      แทนที่จะให้ฟังก์ชันกลางเดาว่าต้อง `setImportNotice` เสมอ (ซึ่งผิดสำหรับ photo path ที่ไม่มี field
+      นั้นอยู่แล้ว)
+    - **UI เป็นแท็บที่ 3 ("ถ่ายรูป (AI)") ในฟอร์มเดียวกัน ไม่ใช่ panel แยกแบบ `PhotoMealPanel`** —
+      ตัดสินใจต่างจากอาหารตรงนี้โดยตั้งใจ: `PhotoMealPanel` มี editable-rows UI ของตัวเองแยกจากแผงเพิ่ม
+      อาหารหลักเพราะอาหารมีแค่ชื่อ+กรัม+4 แมโคร เขียน UI ง่ายซ้ำได้ไม่เสี่ยงอะไร แต่ฟอร์มกิจกรรมมีฟิลด์/
+      เงื่อนไขซับซ้อนกว่ามาก (ประเภท→หน่วยเพซ, บล็อกท่าเวทที่ gate ตามประเภท, "ข้อมูลเพิ่มเติม" ที่ยุบ/
+      ขยาย, RPE guide ฯลฯ) สร้าง panel แยกที่มี UI ชุดนี้ซ้ำอีกชุดเสี่ยง regression/ไม่ sync กับฟอร์มหลัก
+      มากกว่าแชร์ของเดิม — เลือกทางให้ photo path ผลิต `ParsedActivity` แล้วป้อนเข้า `applyParsed` ตัวเดียว
+      กับ paste path แทน ตรงกับคำขอของผู้ใช้ที่บอกว่า "แปลงค่าเป็นค่าที่พร้อมนำเข้า" (ให้ผู้ใช้ตรวจ/แก้ใน
+      ฟอร์มเดิมก่อนบันทึกเสมอ ไม่ใช่บันทึกตรงจากพาเนลแยก) — UI ใช้ pattern เดียวกับ `PhotoMealPanel` เป๊ะ
+      (preview รูป + ช่องหมายเหตุไม่บังคับ + ปุ่ม "วิเคราะห์"/"ยกเลิก", ปุ่มถ่ายรูป/เลือกจากคลังภาพแยกกัน
+      2 ปุ่มแบบเดียวกับที่อาหารแก้ไปแล้ว — `capture="environment"` เฉพาะปุ่มแรก)
+    - **พบบั๊กจาก `PhotoMealPanel` เองระหว่างทำฟีเจอร์นี้ (ไม่ใช่ user report): กด "ยกเลิก" หลังวิเคราะห์
+      ล้มเหลวกลับไปที่ปุ่มเลือกรูปปกติ แต่ข้อความ error เดิมค้างอยู่** — `clearPending()`/
+      `clearPhotoPending()` (ทั้งสองไฟล์) เดิมไม่รีเซ็ต `error`/`photoError` เลย ทาง failure เองก็ไม่เคย
+      เรียก clear function นี้ (ตั้งใจเก็บ pending ไว้ให้ retry ได้) เลยไม่เคยเห็นปัญหานี้มาก่อนจนมาเจอ
+      ตอนเทส cancel flow ของฟีเจอร์ใหม่นี้จริง — แก้โดยเพิ่ม `setError(null)`/`setPhotoError(null)` เข้าไป
+      ใน clear function ทั้งสองไฟล์ (กระทบแค่ตอนกด "ยกเลิก"/ตอนวิเคราะห์สำเร็จ ไม่กระทบตอน fail เพราะ
+      fail ไม่เรียก clear function นี้อยู่แล้ว)
+    - ทดสอบจริงด้วยการ seed user + มินต์ session, curl route ตรง ๆ ยืนยัน auth gate (401), ไม่มีไฟล์
+      (400 `invalid_file`), ไฟล์ไม่ใช่รูป (400 `invalid_type`), และ JPEG จริงตอนยังไม่ตั้ง
+      `ANTHROPIC_API_KEY` (503 `ai_not_configured`) — ทดสอบ UI จริงด้วย Playwright ที่ 390px: 3 แท็บ
+      ("กรอกเอง"/"นำเข้าจาก AI"/"ถ่ายรูป (AI)") ครบ, เลือกรูปจากปุ่ม "เลือกจากคลังภาพ" (ไม่มี `capture`)
+      เห็นพรีวิว+ช่องหมายเหตุ, พิมพ์หมายเหตุแล้วกด "วิเคราะห์" ยืนยัน multipart body มี field `note` ตรง
+      กับที่พิมพ์เป๊ะ (intercept request จริงเทียบ), เห็นข้อความ error ที่เข้าใจง่ายตอน 503 (ไม่ crash),
+      กด "ยกเลิก" กลับไปปุ่มเลือกรูปพร้อม error หายไปด้วย (ยืนยัน fix ด้านบน), axe-core (`label`/
+      `select-name`/`button-name`/`image-alt`) บน pending-preview state ได้ 0 violation — regression-
+      check โหมด "นำเข้าจาก AI" เดิมด้วย Playwright จริง (วางข้อความ parse แล้วกด "แปลงข้อมูล") ยืนยันยัง
+      เติมฟิลด์ถูกต้องเหมือนเดิมหลัง refactor `applyParsedText`→`applyParsed` — path ที่สำเร็จจริง (ถ่าย
+      รูปสถิติกิจกรรมจริง → ได้ค่ากลับมา → เติมฟอร์มให้) ยังไม่ได้ทดสอบในสภาพแวดล้อมนี้เพราะไม่มี
+      `ANTHROPIC_API_KEY` จริง (เหมือนกับ "ถ่ายรูปอาหาร (AI)" ตอนสร้างครั้งแรก — ต้องรอทดสอบบน
+      production หลัง deploy + ตั้ง key จริง) — `npx tsc --noEmit`, `npm run build`, `npm run test`
+      (230 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
   - **`Activity.avgSpeedMs` คำนวณจากระยะทาง+เวลาให้อัตโนมัติตอนบันทึก/แก้ไขกิจกรรมเอง** — เดิม POST
     `/api/activity/manual` และ PATCH `/api/activity/[id]` เก็บแค่ `distanceMeters`/`durationSec` ที่
     กรอกมาตรง ๆ ไม่เคยคำนวณ `avgSpeedMs` เลยไม่ว่าจะกรอกเองหรือ import จาก AI ทั้งที่มีข้อมูลพอคำนวณ

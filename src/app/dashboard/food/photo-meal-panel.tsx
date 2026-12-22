@@ -99,6 +99,15 @@ export function PhotoMealPanel({
     });
     setPendingFile(null);
     setNote("");
+    // Also clears a stale failure message from the attempt being
+    // abandoned — found via the activity-photo-import feature's own
+    // testing (same pending-preview pattern copied from here): clicking
+    // "ยกเลิก" after a failed analyze returned to the two-button picker
+    // with the old error text still showing, with nothing left pending to
+    // explain it. The failure path itself never calls clearPending() (it
+    // keeps pendingFile/note so the user can just retry), so this never
+    // hides an error the user hasn't dismissed yet.
+    setError(null);
   }
 
   // Revoke any pending blob: preview before unmounting — closing via the
