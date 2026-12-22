@@ -699,11 +699,15 @@ export function FoodLogView({
   return (
     <div>
       <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-5">
-        <p className="mb-1 text-center text-xs text-neutral-500">{isToday ? t("eatenToday") : t("selectedDaySummary")}</p>
-        <NutrientOverview pages={nutrientPages} extraPage={micronutrientPage} />
-        {/* One downloadable image from the calorie ring down through every
-            food logged that day (grouped by meal) — the same daily-summary
-            share card already built for /dashboard/summary (see CLAUDE.md's
+        {/* Header row matches the home page's own download-link convention
+            (trend-chart.tsx's "ระยะทางรายสัปดาห์"/period-comparison.tsx's
+            cards: a small text link inline next to the title, not a
+            separate centered block) rather than inventing a new layout —
+            flex-wrap so it drops to its own line on a narrow phone instead
+            of squeezing/truncating, same pattern used there. One
+            downloadable image from the calorie ring down through every food
+            logged that day (grouped by meal) — the same daily-summary share
+            card already built for /dashboard/summary (see CLAUDE.md's
             "foodlist" field, added specifically for "send today's food to my
             coach"), just reached directly from the diary with today's/the
             viewed day's date and that field set pre-selected, instead of
@@ -712,10 +716,11 @@ export function FoodLogView({
             deliberately not used: the diary has edit/delete icons and
             buttons that aren't meant to be captured, while this route
             renders a clean card with nothing but the numbers. */}
-        <div className="mt-3 flex justify-center border-t border-neutral-800/80 pt-3">
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <p className="text-xs text-neutral-500">{isToday ? t("eatenToday") : t("selectedDaySummary")}</p>
           <QuickDownloadSheet
             triggerLabel={isToday ? t("downloadTodaySummary") : t("downloadSelectedDaySummary")}
-            triggerClassName="text-xs text-neutral-500 transition hover:text-neutral-300"
+            triggerClassName="whitespace-nowrap text-xs text-neutral-500 transition hover:text-neutral-300"
             sheetTitle={isToday ? t("downloadTodaySummary") : t("downloadSelectedDaySummary")}
             languageLabel={tc("language")}
             hideLogoLabel={tc("hideLogo")}
@@ -730,6 +735,7 @@ export function FoodLogView({
             hrefBase={`/api/share/daily-summary?date=${viewDate}&fields=cal,macro,foodlist`}
           />
         </div>
+        <NutrientOverview pages={nutrientPages} extraPage={micronutrientPage} />
       </div>
 
       {showImport && <ImportMealPanel onClose={() => setShowImport(false)} viewDate={viewDate} isToday={isToday} />}
