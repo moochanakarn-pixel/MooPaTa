@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GENERIC_UNIT, GRAM_UNIT, MEAL_TYPE_LABEL } from "@/lib/food";
 import { parseMealText, type ParsedFoodRow } from "@/lib/meal-import-parse";
+import { Button } from "@/components/button";
 
 const MEAL_TYPE_OPTIONS = ["", "BREAKFAST", "LUNCH", "DINNER", "SNACK"].map((value) => ({
   value,
@@ -214,9 +215,9 @@ export function ImportMealPanel({
     <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium text-neutral-300">นำเข้าจาก AI</h3>
-        <button onClick={onClose} className="text-xs text-neutral-500 hover:text-neutral-300">
+        <Button variant="ghost" onClick={onClose}>
           ปิด
-        </button>
+        </Button>
       </div>
 
       {!rows ? (
@@ -225,13 +226,9 @@ export function ImportMealPanel({
             <p className="text-xs text-neutral-400">
               1. คัดลอกคำสั่งนี้ไปวางถาม AI (Claude, ChatGPT) แล้วเติมว่ามื้อนี้กินอะไรไปบ้าง
             </p>
-            <button
-              type="button"
-              onClick={copyPrompt}
-              className="mt-2 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800"
-            >
+            <Button variant="secondary" size="xs" className="mt-2" onClick={copyPrompt}>
               {copied ? "คัดลอกแล้ว ✓" : "คัดลอกคำสั่งสำหรับถาม AI"}
-            </button>
+            </Button>
             <p className="mt-2 text-xs text-neutral-400">2. คัดลอกคำตอบที่ได้มาวางในช่องด้านล่างนี้</p>
           </div>
 
@@ -247,13 +244,9 @@ export function ImportMealPanel({
             ระบบจะอ่านค่าถูกต้องแม่นยำที่สุด แต่ถ้าตอบมาเป็นข้อความรูปแบบอื่นก็ยังวางได้เหมือนเดิม
           </p>
           {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
-          <button
-            onClick={parse}
-            disabled={!text.trim()}
-            className="mt-3 rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-          >
+          <Button className="mt-3" onClick={parse} disabled={!text.trim()}>
             แปลงข้อมูล
-          </button>
+          </Button>
         </>
       ) : (
         <>
@@ -347,19 +340,12 @@ export function ImportMealPanel({
           {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
 
           <div className="mt-3 flex gap-2">
-            <button
-              onClick={saveAll}
-              disabled={saving}
-              className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-            >
-              {saving ? "กำลังบันทึก..." : "บันทึกทั้งหมด"}
-            </button>
-            <button
-              onClick={() => setRows(null)}
-              className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600"
-            >
+            <Button onClick={saveAll} loading={saving} loadingLabel="กำลังบันทึก...">
+              บันทึกทั้งหมด
+            </Button>
+            <Button variant="secondary" onClick={() => setRows(null)}>
               วางข้อความใหม่
-            </button>
+            </Button>
           </div>
         </>
       )}

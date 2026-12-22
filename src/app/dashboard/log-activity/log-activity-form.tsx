@@ -9,6 +9,7 @@ import { LOGGABLE_ACTIVITY_TYPES } from "@/lib/activity-types";
 import { estimateCalories, type Intensity } from "@/lib/calorie-estimate";
 import type { ExerciseStat, WorkoutSession } from "@/lib/exercise-stats";
 import { formatActivityDate, type FormatLang, type UnitSystem } from "@/lib/format";
+import { Button } from "@/components/button";
 import { CelebrationOverlay } from "./celebration-overlay";
 
 const INPUT_CLASS =
@@ -820,15 +821,10 @@ export function LogActivityForm({
                 className={`${INPUT_CLASS} resize-none`}
               />
               <div className="mt-2 flex gap-2">
-                <button
-                  onClick={() => analyzePhoto(photoPendingFile, photoNote)}
-                  className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
-                >
-                  {t("photoAnalyzeButton")}
-                </button>
-                <button onClick={clearPhotoPending} className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600">
+                <Button onClick={() => analyzePhoto(photoPendingFile, photoNote)}>{t("photoAnalyzeButton")}</Button>
+                <Button variant="secondary" onClick={clearPhotoPending}>
                   {t("photoCancelButton")}
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
@@ -865,13 +861,9 @@ export function LogActivityForm({
         <div className="space-y-2">
           <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-3">
             <p className="text-xs text-neutral-400">{t("importStep1")}</p>
-            <button
-              type="button"
-              onClick={copyPrompt}
-              className="mt-2 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800"
-            >
+            <Button variant="secondary" size="xs" className="mt-2" onClick={copyPrompt}>
               {copied ? t("copied") : t("copyPrompt")}
-            </button>
+            </Button>
             <p className="mt-2 text-xs text-neutral-400">{t("importStep2")}</p>
           </div>
           {/* This placeholder mirrors the exact Thai field-name format
@@ -887,13 +879,9 @@ export function LogActivityForm({
             className={`${INPUT_CLASS} resize-y font-mono text-xs`}
           />
           {importNotice && <p className="text-xs text-amber-400">{importNotice}</p>}
-          <button
-            onClick={applyParsedText}
-            disabled={!pasteText.trim()}
-            className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-          >
+          <Button size="sm" onClick={applyParsedText} disabled={!pasteText.trim()}>
             {t("applyImport")}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -1287,27 +1275,26 @@ export function LogActivityForm({
               </datalist>
             </div>
           )}
-          <button
+          <Button
+            variant="secondary"
+            size="xs"
             onClick={addExerciseRow}
-            className="flex items-center gap-1.5 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 transition hover:border-neutral-600"
+            icon={
+              <svg viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            }
           >
-            <svg viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
-              <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
             {t("addExercise")}
-          </button>
+          </Button>
         </div>
         )}
 
         {error && <p className="text-xs text-red-400">{error}</p>}
 
-        <button
-          onClick={save}
-          disabled={saving}
-          className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-        >
-          {saving ? t("saving") : activityId ? t("saveEdit") : t("saveNew")}
-        </button>
+        <Button onClick={save} loading={saving} loadingLabel={t("saving")}>
+          {activityId ? t("saveEdit") : t("saveNew")}
+        </Button>
         </>
       )}
     </div>

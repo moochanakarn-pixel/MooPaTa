@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -116,23 +117,27 @@ export function EmailAuthForm() {
         {error && <p className="text-sm text-red-400">{error}</p>}
         {message && <p className="text-sm text-emerald-400">{message}</p>}
 
-        <button
+        <Button
+          variant="light"
+          size="lg"
+          className="w-full"
           onClick={submit}
-          disabled={submitting || !email || (mode !== "forgot" && !password)}
-          className="w-full rounded-xl bg-neutral-100 px-4 py-3 font-semibold text-neutral-900 transition hover:bg-white disabled:opacity-50"
+          disabled={!email || (mode !== "forgot" && !password)}
+          loading={submitting}
+          loadingLabel={t("submitting")}
         >
-          {submitting ? t("submitting") : mode === "login" ? t("login") : mode === "signup" ? t("signup") : t("sendResetLink")}
-        </button>
+          {mode === "login" ? t("login") : mode === "signup" ? t("signup") : t("sendResetLink")}
+        </Button>
 
         {mode === "login" && (
-          <button onClick={() => switchMode("forgot")} className="w-full text-center text-xs text-neutral-500 hover:text-neutral-300">
+          <Button variant="ghost" className="w-full text-center" onClick={() => switchMode("forgot")}>
             {t("forgotPassword")}
-          </button>
+          </Button>
         )}
         {mode === "forgot" && (
-          <button onClick={() => switchMode("login")} className="w-full text-center text-xs text-neutral-500 hover:text-neutral-300">
+          <Button variant="ghost" className="w-full text-center" onClick={() => switchMode("login")}>
             {t("backToLogin")}
-          </button>
+          </Button>
         )}
       </div>
     </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-sm text-neutral-200 outline-none placeholder:text-neutral-600 focus:ring-1 focus:ring-neutral-600";
@@ -69,9 +70,9 @@ export function SetPasswordForm({ currentEmail, verified }: { currentEmail: stri
       )}
 
       {!showForm ? (
-        <button onClick={() => setShowForm(true)} className="text-xs text-neutral-500 hover:text-neutral-300">
+        <Button variant="ghost" onClick={() => setShowForm(true)}>
           {t("changeButton")}
-        </button>
+        </Button>
       ) : (
         <div className="space-y-2">
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} className={INPUT_CLASS} />

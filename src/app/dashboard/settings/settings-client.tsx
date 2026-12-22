@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { UnitSystem } from "@/lib/format";
 import type { AppLocale } from "@/lib/locale";
 import { DISTANCE_ACTIVITY_TYPES, type DistanceActivityType, type LoggableActivityType } from "@/lib/activity-types";
+import { Button, SegmentedControl } from "@/components/button";
 
 export function UnitToggle({ initial }: { initial: UnitSystem }) {
   const t = useTranslations("settings.unitToggle");
@@ -27,20 +28,16 @@ export function UnitToggle({ initial }: { initial: UnitSystem }) {
   }
 
   return (
-    <div className="inline-flex rounded-lg border border-neutral-800 bg-neutral-900/60 p-1">
-      {(["METRIC", "IMPERIAL"] as const).map((option) => (
-        <button
-          key={option}
-          onClick={() => change(option)}
-          disabled={saving}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-            unit === option ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
-          }`}
-        >
-          {option === "METRIC" ? t("metric") : t("imperial")}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      variant="inline"
+      disabled={saving}
+      value={unit}
+      onChange={change}
+      options={[
+        { value: "METRIC", label: t("metric") },
+        { value: "IMPERIAL", label: t("imperial") },
+      ]}
+    />
   );
 }
 
@@ -79,20 +76,13 @@ export function LocaleToggle({ initial }: { initial: AppLocale }) {
   }
 
   return (
-    <div className="inline-flex rounded-lg border border-neutral-800 bg-neutral-900/60 p-1">
-      {(["th", "en"] as const).map((option) => (
-        <button
-          key={option}
-          onClick={() => change(option)}
-          disabled={saving}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-            locale === option ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
-          }`}
-        >
-          {LOCALE_LABELS[option]}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      variant="inline"
+      disabled={saving}
+      value={locale}
+      onChange={change}
+      options={(["th", "en"] as const).map((option) => ({ value: option, label: LOCALE_LABELS[option] }))}
+    />
   );
 }
 
@@ -204,13 +194,14 @@ export function ActivityGoalsInput({ initialGoals, unit }: { initialGoals: Activ
                 className="w-24 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-600"
               />
               <span className="text-sm text-neutral-500">{unitLabel}</span>
-              <button
+              <Button
+                size="sm"
+                loading={savingType === g.activityType}
+                loadingLabel={t("saving")}
                 onClick={() => saveGoal(g.activityType, drafts[g.activityType] ?? "")}
-                disabled={savingType === g.activityType}
-                className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
               >
-                {savingType === g.activityType ? t("saving") : t("save")}
-              </button>
+                {t("save")}
+              </Button>
               <button
                 onClick={() => removeGoal(g.activityType)}
                 disabled={savingType === g.activityType}
@@ -281,12 +272,8 @@ export function DeleteAccountButton() {
   }
 
   return (
-    <button
-      onClick={handleClick}
-      disabled={pending}
-      className="rounded-lg border border-red-900/60 bg-red-200/25 px-4 py-2 text-sm font-medium text-red-300 transition hover:border-red-800 hover:bg-red-200/40 disabled:opacity-50"
-    >
-      {pending ? t("deleting") : t("button")}
-    </button>
+    <Button variant="danger" onClick={handleClick} loading={pending} loadingLabel={t("deleting")}>
+      {t("button")}
+    </Button>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { per100gFromTotal, type Per100g } from "@/lib/food";
+import { Button } from "@/components/button";
 
 export interface FoodLabelResult {
   name: string;
@@ -65,9 +66,9 @@ export function FoodLabelScanner({ onSubmit, onClose }: { onSubmit: (result: Foo
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium text-neutral-300">สแกนฉลากอาหาร</h3>
-        <button onClick={onClose} className="text-xs text-neutral-500 hover:text-neutral-300">
+        <Button variant="ghost" onClick={onClose}>
           ปิด
-        </button>
+        </Button>
       </div>
 
       <label className="mb-2 flex aspect-[3/2] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-neutral-700 bg-neutral-900/60 transition hover:border-neutral-600">
@@ -149,12 +150,10 @@ export function FoodLabelScanner({ onSubmit, onClose }: { onSubmit: (result: Foo
       {error && <p className="mb-3 text-xs text-red-400">{error}</p>}
 
       <div className="flex gap-2">
-        <button onClick={handleSubmit} className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]">
-          ใช้ข้อมูลนี้
-        </button>
-        <button onClick={onClose} className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600">
+        <Button onClick={handleSubmit}>ใช้ข้อมูลนี้</Button>
+        <Button variant="secondary" onClick={onClose}>
           ยกเลิก
-        </button>
+        </Button>
       </div>
     </div>
   );

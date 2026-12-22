@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 import {
   FAT_PERCENT_MAX,
   FAT_PERCENT_MIN,
@@ -158,21 +159,13 @@ export function MacroPreferencesForm({ initial }: { initial: MacroPreferencesIni
       {error && <p className="text-xs text-red-400">{error}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => save(proteinGPerKg, fatPercent)}
-          disabled={saving}
-          className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-        >
-          {saving ? t("saving") : t("save")}
-        </button>
+        <Button onClick={() => save(proteinGPerKg, fatPercent)} loading={saving} loadingLabel={t("saving")}>
+          {t("save")}
+        </Button>
         {(initial.proteinGPerKg !== null || initial.fatPercentOfCalories !== null) && (
-          <button
-            onClick={reset}
-            disabled={saving}
-            className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 transition hover:border-neutral-600 disabled:opacity-50"
-          >
+          <Button variant="secondary" onClick={reset} disabled={saving}>
             {t("useDefault")}
-          </button>
+          </Button>
         )}
       </div>
     </div>

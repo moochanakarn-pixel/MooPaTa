@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GRAM_UNIT, isGramUnit, macrosForGrams, per100gFromTotal, referenceQuantity, referenceQuantityLabel } from "@/lib/food";
+import { Button } from "@/components/button";
 
 export interface LibraryFood {
   id: string;
@@ -173,9 +174,9 @@ function EditForm({ food, onCancel, onSaved }: { food: LibraryFood; onCancel: ()
         >
           {saving ? "กำลังบันทึก..." : "บันทึก"}
         </button>
-        <button onClick={onCancel} className="rounded-lg border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:bg-neutral-800">
+        <Button variant="secondary" size="sm" onClick={onCancel}>
           ยกเลิก
-        </button>
+        </Button>
       </div>
     </div>
   );

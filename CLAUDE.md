@@ -1432,8 +1432,75 @@ achievements, activity detail, weight-training) เข้าถึงผ่า�
       แทนการ query ซ้ำด้วยข้อความ ยืนยันจริง (ทั้งที่ `SummaryConfigurator` และ `ShareActivityButton`)
       ว่าระหว่าง fetch ค้างจริง (เช็คด้วย `page.route()` delay 1.5s + นับ hit) ปุ่มโชว์ `disabled=""`
       + สปินเนอร์ + ข้อความ "กำลังสร้างรูป..." ถูกต้องตามที่ออกแบบไว้ทุกประการ ไม่ใช่บั๊กจริง — `npx tsc
-      --noEmit`, `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit — **wave ถัดไป
-      (ย้ายอีก ~32 ไฟล์ที่เหลือมาใช้ component ชุดนี้) ยังไม่เริ่ม** รอผู้ใช้สั่งต่อเป็นรอบ ๆ ตามหมวด
+      --noEmit`, `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
+  - **Wave 2 — ย้ายปุ่มอื่น ๆ ทั่วแอพมาใช้ `Button`/`IconButton`/`SegmentedControl`** (ผู้ใช้ขอ "ไปต่อ
+    wave ถัดไป") — สำรวจ 32 ไฟล์ที่เหลือด้วย grep จับ class string ซ้ำกันจริง (ไม่ใช่แค่ "หน้าตาคล้ายกัน"
+    ตามเกณฑ์เดียวกับ wave 1) พบว่าปุ่มส่วนใหญ่**ไม่ใช่ duplicate จริง**แม้จะดูคล้ายกัน — แท็บ/toggle หลายจุด
+    (`portion-guide-tabs.tsx` ใช้ active สีไลม์ตามธีมมือข้างบนของมัน, `type-breakdown.tsx` ใช้
+    `bg-neutral-700` ไม่ใช่ส้ม, `log-activity-form.tsx`'s mode tabs เป็น flat chip ไม่มี wrapper พื้นหลัง
+    — มี comment อธิบาย `flex-wrap`+`whitespace-nowrap` ของตัวเองอยู่แล้วเพื่อกันบั๊กตัดคำที่เคยแก้ไปแล้ว)
+    และปุ่ม "save" หลายไฟล์ตั้งใจใช้สีที่ไม่ใช่ส้มแบรนด์ (`bg-rose-600` ที่ `food-library-view.tsx`,
+    `bg-lime-600` ที่ `profile-form.tsx`/`set-password-form.tsx`/`weight-log-card.tsx`,
+    `bg-amber-600` ที่ `health-flags-form.tsx`, `bg-violet-600` ที่ `body-composition-card.tsx`,
+    `bg-cyan-600` ที่ `water-log-card.tsx`) — **ไม่แตะของพวกนี้เลยสักจุด** เพราะ `Button`'s primary
+    hardcode สีส้มไว้ตรง ๆ เปลี่ยนให้ไปใช้ component จะเปลี่ยนสีจริงโดยไม่มีใครขอ ยึดกติกาเดียวกับ wave 1
+    ("ครอบแค่ pattern ที่พิสูจน์แล้วว่าซ้ำกันจริง") อย่างเคร่งครัด — ไอคอนแถวรายการ (แก้ไข/ลบ/ทำซ้ำใน
+    `food-log-view.tsx`/`food-library-view.tsx`) ก็ไม่แตะเพราะเป็นสไตล์ "ไอคอนล้วน ไม่มีกล่องพื้นหลัง" ที่
+    ต่างจาก `IconButton`'s กล่อง `hover:bg-neutral-800` จริง ๆ (ใส่กล่องเพิ่มจะเป็นการเปลี่ยนรูปลักษณ์ของ
+    แถวอาหารที่เห็นบ่อยที่สุดในแอพโดยไม่จำเป็น)
+    - **เพิ่ม size ใหม่ให้ `Button`**: สำรวจพบว่า `rounded-lg bg-[#fc4c02] px-4 py-2 text-sm` (ไม่ใช่
+      `rounded-xl px-4 py-3` แบบ wave 1) คือปุ่ม primary ที่ใช้บ่อยที่สุดจริง ๆ ในแอพ (11+ จุด — ฟอร์ม
+      ตั้งค่า/แผงอาหาร/กิจกรรม) — **ไม่เปลี่ยนความหมายของ `size="md"` เดิม** (เสี่ยงทำให้ปุ่มที่ชิปไปแล้ว
+      ใน wave 1 หดขนาดเงียบ ๆ) แต่เปลี่ยนให้ `"md"` หมายถึงขนาดที่พบบ่อยที่สุดนี้แทน แล้ว**ย้าย 6 จุดเรียก
+      `Button` เดิมจาก wave 1 (share/download ใน `ShareActivityButton`/`QuickDownloadSheet`/
+      `SummaryConfigurator`) ให้ส่ง `size="lg"` ชัดเจน** (ค่า class เดิมเป๊ะ `rounded-xl px-4 py-3`) —
+      เพิ่ม `size="xs"` (เหมือน `sm` แต่ `text-xs` ไม่ใช่ `text-sm` — ครอบปุ่ม "คัดลอกคำสั่งสำหรับถาม AI"
+      ที่ซ้ำกันจริง 3+ ไฟล์) — **เหตุผลที่ต้องเพิ่ม size ใหม่แทนส่ง `className="text-xs"` ทับ `size="sm"`
+      เฉย ๆ**: Tailwind utility ที่ชนกัน (เช่น `text-sm` กับ `text-xs`) ตัดสินผู้ชนะจาก**ลำดับใน stylesheet
+      ที่ Tailwind generate** ไม่ใช่ลำดับใน DOM class string จะ append ทีหลังก็ไม่การันตีว่าชนะ
+    - **เพิ่ม variant ใหม่**: `danger` (แดง/บอร์เดอร์แดงโปร่งแสง — `DeleteActivityButton`/
+      `DeleteAccountButton` ซ้ำกันไบต์ต่อไบต์), `ghost` (ลิงก์ข้อความล้วน ไม่มีกล่อง/padding เลย — ปุ่ม
+      "ปิด" ที่ซ้ำกัน 3+ ไฟล์ — **ไม่ใช้ `size` เลยสำหรับ variant นี้** ข้าม `SIZE_CLASS` ไปทั้งก้อนแทนที่
+      จะพยายามยัด padding scale ที่มันไม่เคยเป็นส่วนหนึ่งอยู่แล้ว), `light` (ปุ่ม submit สีขาวนวล/ตัวหนังสือ
+      เข้มของหน้า auth ก่อน login — `email-auth-form.tsx`/`reset-password-form.tsx` ซ้ำกันไบต์ต่อไบต์)
+    - **`font-medium` ย้ายจาก base class ของ `Button` ไปอยู่ใน `VARIANT_CLASS` แต่ละตัวแทน** เพราะ
+      `ghost` ไม่ควรมี (ต้นฉบับเป็น font-weight ปกติ) และใส่ไว้ที่ base แล้วพยายาม override ด้วย
+      `font-normal` ผ่าน `className` จะเจอปัญหา conflicting-utility-order เดียวกับเหตุผลที่เพิ่ม `size="xs"`
+    - **`SegmentedControl` เพิ่ม `variant: "bar" | "inline"` + `disabled` prop** — `"inline"` คือปุ่ม
+      toggle กะทัดรัดแบบ `UnitToggle`/`LocaleToggle` ที่ `settings-client.tsx` (ซ้ำกันไบต์ต่อไบต์ในไฟล์
+      เดียวกัน — `inline-flex` ไม่ใช่ `flex-1`, มี `border`, `rounded-lg` ไม่ใช่ `rounded-xl`) คนละ
+      shape จาก `"bar"` เดิม (tab เต็มความกว้าง) เลยเป็น variant แยกแทนที่จะพยายามบังคับให้ชิ้นเดียวกัน
+      ครอบคลุมทั้งคู่ — `disabled` ใช้กับทุกตัวเลือกพร้อมกัน (ตอน toggle กำลัง save) ไม่ใช่ per-option เพราะ
+      ไม่มี caller ไหนต้องการ per-option จริง
+    - **ไฟล์ที่ migrate จริง**: `food-label-scanner.tsx`, `import-meal-panel.tsx`, `photo-meal-panel.tsx`,
+      `food-log-view.tsx` (แถวแก้ไขอาหาร, ปุ่มเพิ่มอาหาร/ถ่ายรูป/นำเข้า 3 ปุ่มบนสุด, ปุ่มสแกนฉลาก,
+      save/back ของฟอร์มเพิ่มอาหาร, ปิดแผง), `food-library-view.tsx` (แค่ปุ่ม "ยกเลิก" ของฟอร์มแก้ไข — ปุ่ม
+      "บันทึก" สีกุหลาบและคู่ยืนยันลบที่ py-1 ไม่แตะ), `log-activity-form.tsx` (ปุ่มวิเคราะห์รูป/ยกเลิก,
+      คัดลอกคำสั่ง AI, แปลงข้อมูล, เพิ่มท่า, บันทึกกิจกรรม — **ไม่แตะ** mode tabs/exercise-chip
+      ปุ่มเล็ก ๆ ในตารางเซ็ท), `settings-client.tsx` (`UnitToggle`/`LocaleToggle`→`SegmentedControl`
+      inline, ปุ่มบันทึกเป้าหมาย, `DeleteAccountButton`→danger), `delete-activity-button.tsx`→danger,
+      `macro-preferences-form.tsx`, `nutrition-profile-form.tsx`, `set-password-form.tsx` (แค่ปุ่ม
+      "เปลี่ยน" ghost — ปุ่ม submit สีไลม์ไม่แตะ), `supplement-list.tsx`, `body-composition-card.tsx`
+      (แค่ปุ่มปิดฟอร์ม+คัดลอกคำสั่ง — ปุ่ม submit สีม่วงไม่แตะ), `celebration-overlay.tsx`,
+      `email-auth-form.tsx`/`reset-password-form.tsx` (variant ใหม่ `light`) — **ไฟล์ที่สำรวจแล้วไม่มี
+      จุดไหน migrate ได้จริง**: `meal-templates-section.tsx` (ปุ่ม save/cancel เป็น `px-4 py-1.5` ไม่ตรง
+      size ไหนเป๊ะ, ไม่มีคู่ที่ตรงกันในไฟล์อื่นมากพอจะเพิ่ม size ใหม่คุ้มค่า), `profile-form.tsx`,
+      `health-flags-form.tsx`, `water-log-card.tsx`, `weight-log-card.tsx` (ทุกไฟล์มีแค่ปุ่มสี non-orange
+      ที่ตั้งใจแยกธีม)
+    - ทดสอบจริงด้วยการ seed user + เวทเทรนนิ่ง + อาหาร, มินต์ session, เปิด 4 หน้าจริงผ่าน Playwright
+      (ไดอารี่/ตั้งค่า/บันทึกกิจกรรม/อาหารเสริม + รายละเอียดกิจกรรมสำหรับ regression check ของ wave 1):
+      ยืนยัน 11/11 เช็กจุดจริงผ่านหมด (ปุ่มปิด ghost โผล่หลังเปิดแผงเพิ่มอาหาร, save/back ของฟอร์มอาหาร
+      กำหนดเองโผล่ถูกต้อง, mode tabs ของฟอร์มบันทึกกิจกรรมยังอยู่ครบไม่ถูกแตะ, ปุ่มคัดลอกคำสั่ง AI โผล่ใน
+      โหมดนำเข้า, `DeleteActivityButton`/`DeleteAccountButton` มี class สีแดงของ `danger` variant จริง,
+      แถบภาษา `SegmentedControl` ในชีทแชร์กิจกรรม wave 1 ยังทำงานปกติไม่มี regression), ไม่มี horizontal
+      overflow ทั้ง 4 หน้าที่ viewport 390px, เทียบ screenshot เต็มหน้าทุกจุดที่แก้ด้วยตา (ไดอารี่/ตั้งค่า/
+      ฟอร์มอาหารเสริม/โหมดนำเข้า-ถ่ายรูปของฟอร์มกิจกรรม) ไม่พบ layout ที่ผิดเพี้ยน — axe-core ข้ามไปเพราะ
+      sandbox นี้ไม่มี network ไปหา `cdnjs.cloudflare.com` (ข้อจำกัดเดิมที่เคยบันทึกไว้แล้วสำหรับการ์ดแชร์
+      ที่มี emoji — ไม่ใช่เรื่องใหม่) ไม่กระทบความเชื่อมั่นของรอบนี้เพราะทุกปุ่มที่ migrate เก็บ `aria-label`/
+      `title`/ข้อความที่มองเห็นเดิมไว้ครบ มีแค่ className/wrapper element ที่เปลี่ยน — `npx tsc --noEmit`,
+      `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit — **wave ถัดไป (ปุ่มที่เหลือ
+      ซึ่งส่วนใหญ่กลายเป็นปุ่มสีธีมเฉพาะที่ตั้งใจไม่แตะ) ไม่คุ้มทำต่อแล้ว** เว้นแต่ผู้ใช้อยากรวมสีธีมพวกนี้
+      เข้าเป็นมาตรฐานเดียวจริง ๆ ซึ่งเป็นการตัดสินใจเรื่อง design ไม่ใช่แค่ refactor โครงสร้างโค้ดอีกต่อไป
   - **`?bg=transparent` เหมือนการ์ดแชร์กิจกรรมเดี่ยว** — เพิ่มตามคำขอผู้ใช้ในรอบถัดมา (เดิมมีแค่การ์ด
     กิจกรรมเดี่ยวที่ทำได้) เลือกได้จากแถบ "พื้นหลัง" (ทึบ/โปร่งใส) ในหน้า configurator
     (`summary-configurator.tsx`, เก็บ state `transparent` แยกจาก `fields`, ต่อ query param

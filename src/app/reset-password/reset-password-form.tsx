@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/button";
 
 const INPUT_CLASS =
   "w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm text-neutral-200 outline-none placeholder:text-neutral-600 focus:ring-1 focus:ring-neutral-600";
@@ -51,13 +52,9 @@ export function ResetPasswordForm() {
         className={INPUT_CLASS}
       />
       {error && <p className="text-sm text-red-400">{error}</p>}
-      <button
-        onClick={submit}
-        disabled={submitting || !newPassword}
-        className="rounded-xl bg-neutral-100 px-4 py-3 font-semibold text-neutral-900 transition hover:bg-white disabled:opacity-50"
-      >
-        {submitting ? "กำลังบันทึก..." : "ตั้งรหัสผ่านใหม่"}
-      </button>
+      <Button variant="light" size="lg" onClick={submit} disabled={!newPassword} loading={submitting} loadingLabel="กำลังบันทึก...">
+        ตั้งรหัสผ่านใหม่
+      </Button>
     </div>
   );
 }

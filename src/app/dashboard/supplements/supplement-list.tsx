@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 
 export interface SupplementItem {
   id: string;
@@ -128,15 +129,19 @@ export function SupplementList({ items }: { items: SupplementItem[] }) {
       )}
 
       {!showAdd ? (
-        <button
+        <Button
+          variant="secondary"
+          size="lg"
+          className="w-full"
           onClick={() => setShowAdd(true)}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-neutral-700 px-4 py-3 text-sm font-medium text-neutral-300 transition hover:border-neutral-600 hover:text-white"
+          icon={
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          }
         >
-          <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-            <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
           {t("addButton")}
-        </button>
+        </Button>
       ) : (
         <div className="space-y-2 rounded-xl border border-neutral-800/80 bg-neutral-900/40 p-4">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} className={INPUT_CLASS} />
@@ -154,22 +159,18 @@ export function SupplementList({ items }: { items: SupplementItem[] }) {
           />
           {error && <p className="text-xs text-red-400">{error}</p>}
           <div className="flex gap-2 pt-1">
-            <button
-              onClick={add}
-              disabled={saving}
-              className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-            >
-              {saving ? t("saving") : t("save")}
-            </button>
-            <button
+            <Button onClick={add} loading={saving} loadingLabel={t("saving")}>
+              {t("save")}
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setShowAdd(false);
                 setError(null);
               }}
-              className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600"
             >
               {t("cancel")}
-            </button>
+            </Button>
           </div>
         </div>
       )}

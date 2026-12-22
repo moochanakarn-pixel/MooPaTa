@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Celebration } from "@/lib/achievements";
 import { formatDistanceKm, type FormatLang, type UnitSystem } from "@/lib/format";
+import { Button } from "@/components/button";
 
 // Same emoji the achievements page already uses for each category's icon
 // (🏁/📋/🔥/🏋️) plus the 🏅 the exercise-PR badge list uses — kept consistent
@@ -82,12 +83,9 @@ export function CelebrationOverlay({
             </div>
           ))}
         </div>
-        <button
-          onClick={onContinue}
-          className="w-full rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
-        >
+        <Button size="lg" className="w-full" onClick={onContinue}>
           {t("celebrationContinue")}
-        </button>
+        </Button>
       </div>
     </div>
   );

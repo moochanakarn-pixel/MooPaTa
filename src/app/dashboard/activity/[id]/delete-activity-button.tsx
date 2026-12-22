@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 
 // Same confirm()-then-fetch pattern as settings' DeleteAccountButton — the
 // only way to remove a logged activity at all until this button existed
@@ -29,21 +30,25 @@ export function DeleteActivityButton({ activityId }: { activityId: string }) {
   }
 
   return (
-    <button
+    <Button
+      variant="danger"
+      size="sm"
       onClick={handleClick}
-      disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-red-900/60 bg-red-200/25 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:border-red-800 hover:bg-red-200/40 disabled:opacity-50"
+      loading={pending}
+      loadingLabel={t("deleting")}
+      icon={
+        <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+          <path
+            d="M5 6h10M8 6V4.5A1.5 1.5 0 0 1 9.5 3h1A1.5 1.5 0 0 1 12 4.5V6m1.5 0-.6 9.3A2 2 0 0 1 10.9 17H9.1a2 2 0 0 1-2-1.7L6.5 6"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      }
     >
-      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-        <path
-          d="M5 6h10M8 6V4.5A1.5 1.5 0 0 1 9.5 3h1A1.5 1.5 0 0 1 12 4.5V6m1.5 0-.6 9.3A2 2 0 0 1 10.9 17H9.1a2 2 0 0 1-2-1.7L6.5 6"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {pending ? t("deleting") : t("button")}
-    </button>
+      {t("button")}
+    </Button>
   );
 }

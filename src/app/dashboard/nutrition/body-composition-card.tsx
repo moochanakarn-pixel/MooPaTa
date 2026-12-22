@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { parseBodyCompositionText } from "@/lib/body-composition-import-parse";
+import { Button } from "@/components/button";
 import { BodyMetricTrendChart, type BodyMetricPoint } from "./body-composition-trend-chart";
 
 export interface BodyCompositionEntry {
@@ -203,9 +204,9 @@ export function BodyCompositionCard({
           <h2 className="font-medium">{t("title")}</h2>
         </div>
         {entries.length > 0 && (
-          <button onClick={() => setShowForm((v) => !v)} className="text-xs text-neutral-500 hover:text-neutral-300">
+          <Button variant="ghost" onClick={() => setShowForm((v) => !v)}>
             {showForm ? t("close") : t("addEntry")}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -285,13 +286,9 @@ export function BodyCompositionCard({
             <div className="space-y-2">
               <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-3">
                 <p className="text-xs text-neutral-400">{t("import.step1")}</p>
-                <button
-                  type="button"
-                  onClick={copyPrompt}
-                  className="mt-2 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800"
-                >
+                <Button variant="secondary" size="xs" className="mt-2" onClick={copyPrompt}>
                   {copied ? t("import.copied") : t("import.copyPrompt")}
-                </button>
+                </Button>
                 <p className="mt-2 text-xs text-neutral-400">{t("import.step2")}</p>
               </div>
               <textarea

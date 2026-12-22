@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ActivityLevel, type NutritionGoal, type NutritionSex } from "@/lib/nutrition";
+import { Button } from "@/components/button";
 
 const ACTIVITY_LEVELS: ActivityLevel[] = ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"];
 const GOALS: NutritionGoal[] = ["LOSE", "MAINTAIN", "GAIN"];
@@ -159,13 +160,9 @@ export function NutritionProfileForm({ initial }: { initial: NutritionProfileIni
 
       {error && <p className="text-xs text-red-400">{error}</p>}
 
-      <button
-        onClick={save}
-        disabled={saving}
-        className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-      >
-        {saving ? t("saving") : t("saveProfile")}
-      </button>
+      <Button onClick={save} loading={saving} loadingLabel={t("saving")}>
+        {t("saveProfile")}
+      </Button>
     </div>
   );
 }

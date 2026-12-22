@@ -22,6 +22,7 @@ import { FoodLabelScanner, type FoodLabelResult } from "./food-label-scanner";
 import { ImportMealPanel } from "./import-meal-panel";
 import { NutrientOverview, type CustomPage, type NutrientPage } from "./nutrient-overview";
 import { PhotoMealPanel } from "./photo-meal-panel";
+import { Button } from "@/components/button";
 
 export interface PersonalFood extends Per100g {
   id: string;
@@ -609,19 +610,12 @@ export function FoodLogView({
           </p>
           {editError && <p className="mb-2 text-xs text-red-400">{editError}</p>}
           <div className="flex gap-2">
-            <button
-              onClick={() => saveEdit(l.id)}
-              disabled={editSaving}
-              className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-xs font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-            >
-              {editSaving ? t("saving") : t("save")}
-            </button>
-            <button
-              onClick={() => setEditingId(null)}
-              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 hover:border-neutral-600"
-            >
+            <Button size="xs" loading={editSaving} loadingLabel={t("saving")} onClick={() => saveEdit(l.id)}>
+              {t("save")}
+            </Button>
+            <Button variant="secondary" size="xs" onClick={() => setEditingId(null)}>
               {t("cancel")}
-            </button>
+            </Button>
           </div>
         </li>
       );
@@ -712,47 +706,58 @@ export function FoodLogView({
 
       {!showAdd && !showImport && !showPhotoImport ? (
         <div className="mb-6 flex flex-wrap gap-2">
-          <button
+          <Button
+            size="lg"
+            className="flex-1"
             onClick={() => setShowAdd(true)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
+            icon={
+              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            }
           >
-            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-              <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
             {t("addFood")}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="flex-none"
             onClick={() => setShowPhotoImport(true)}
             title={t("photoImportTitle")}
-            className="flex flex-none items-center justify-center gap-1.5 rounded-xl border border-neutral-700 px-4 py-3 text-sm font-medium text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800/50"
+            icon={
+              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path
+                  d="M4 8a2 2 0 0 1 2-2h1.5l1-1.5h7l1 1.5H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <circle cx="12" cy="13" r="2.6" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            }
           >
-            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-              <path
-                d="M4 8a2 2 0 0 1 2-2h1.5l1-1.5h7l1 1.5H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-              <circle cx="12" cy="13" r="2.6" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
             {t("photoImportFromAI")}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="flex-none"
             onClick={() => setShowImport(true)}
             title={t("importTitle")}
-            className="flex flex-none items-center justify-center gap-1.5 rounded-xl border border-neutral-700 px-4 py-3 text-sm font-medium text-neutral-300 transition hover:border-neutral-600 hover:bg-neutral-800/50"
+            icon={
+              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path
+                  d="M10 3v8m0 0 3-3m-3 3-3-3M4 14v1a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            }
           >
-            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-              <path
-                d="M10 3v8m0 0 3-3m-3 3-3-3M4 14v1a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
             {t("importFromAI")}
-          </button>
+          </Button>
         </div>
       ) : showAdd ? (
         <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-4">
@@ -903,22 +908,23 @@ export function FoodLogView({
               {submitError && <p className="mb-3 text-xs text-red-400">{submitError}</p>}
 
               <div className="flex gap-2">
-                <button
+                <Button
                   onClick={submitPending}
-                  disabled={saving || (pending.kind === "custom" && !customName.trim())}
-                  className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
+                  disabled={pending.kind === "custom" && !customName.trim()}
+                  loading={saving}
+                  loadingLabel={t("saving")}
                 >
-                  {saving ? t("saving") : t("save")}
-                </button>
-                <button
+                  {t("save")}
+                </Button>
+                <Button
+                  variant="secondary"
                   onClick={() => {
                     setPending(null);
                     setSubmitError(null);
                   }}
-                  className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600"
                 >
                   {t("back")}
-                </button>
+                </Button>
               </div>
             </div>
           ) : showScanner ? (
@@ -927,9 +933,9 @@ export function FoodLogView({
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-sm font-medium text-neutral-300">{t("addFood")}</h3>
-                <button onClick={() => setShowAdd(false)} className="text-xs text-neutral-500 hover:text-neutral-300">
+                <Button variant="ghost" onClick={() => setShowAdd(false)}>
                   {t("close")}
-                </button>
+                </Button>
               </div>
               <div className="mb-2 flex gap-2">
                 <input
@@ -939,21 +945,25 @@ export function FoodLogView({
                   className={INPUT_CLASS}
                   autoFocus
                 />
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="flex-none"
                   onClick={() => setShowScanner(true)}
-                  className="flex flex-none items-center gap-1.5 rounded-lg border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:border-neutral-600"
+                  icon={
+                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                      <path
+                        d="M4 8a2 2 0 0 1 2-2h1l.9-1.3h4.2L13 6h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="10" cy="11" r="2.6" stroke="currentColor" strokeWidth="1.4" />
+                    </svg>
+                  }
                 >
-                  <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                    <path
-                      d="M4 8a2 2 0 0 1 2-2h1l.9-1.3h4.2L13 6h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="10" cy="11" r="2.6" stroke="currentColor" strokeWidth="1.4" />
-                  </svg>
                   {t("scanLabel")}
-                </button>
+                </Button>
               </div>
 
               {!query.trim() && mealTemplates.length > 0 && (

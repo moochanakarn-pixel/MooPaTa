@@ -4,6 +4,7 @@ import { useId, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GRAM_UNIT, MEAL_TYPE_LABEL } from "@/lib/food";
 import type { ParsedFoodRow } from "@/lib/meal-import-parse";
+import { Button } from "@/components/button";
 
 // Grandchild of the diary page, opened from a secondary button in the add-
 // food panel — same i18n scope decision as import-meal-panel.tsx/
@@ -235,9 +236,9 @@ export function PhotoMealPanel({
     <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium text-neutral-300">ถ่ายรูปอาหาร (AI)</h3>
-        <button onClick={handleClose} className="text-xs text-neutral-500 hover:text-neutral-300">
+        <Button variant="ghost" onClick={handleClose}>
           ปิด
-        </button>
+        </Button>
       </div>
 
       {!rows ? (
@@ -273,15 +274,10 @@ export function PhotoMealPanel({
                 className={`${INPUT_CLASS} resize-none`}
               />
               <div className="mt-2 flex gap-2">
-                <button
-                  onClick={() => handlePhoto(pendingFile, note)}
-                  className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
-                >
-                  วิเคราะห์
-                </button>
-                <button onClick={clearPending} className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600">
+                <Button onClick={() => handlePhoto(pendingFile, note)}>วิเคราะห์</Button>
+                <Button variant="secondary" onClick={clearPending}>
                   ยกเลิก
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
@@ -399,23 +395,19 @@ export function PhotoMealPanel({
           {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
 
           <div className="mt-3 flex gap-2">
-            <button
-              onClick={saveAll}
-              disabled={saving || rows.length === 0}
-              className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-            >
-              {saving ? "กำลังบันทึก..." : "บันทึกทั้งหมด"}
-            </button>
-            <button
+            <Button onClick={saveAll} disabled={rows.length === 0} loading={saving} loadingLabel="กำลังบันทึก...">
+              บันทึกทั้งหมด
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => {
                 setRows(null);
                 setDishName(null);
                 setError(null);
               }}
-              className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600"
             >
               ถ่ายรูปใหม่
-            </button>
+            </Button>
           </div>
         </>
       )}

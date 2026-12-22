@@ -416,6 +416,7 @@ export function SummaryConfigurator({ defaultLang = "th" }: { defaultLang?: Lang
               <Button
                 variant="primary"
                 className="flex-1"
+                size="lg"
                 onClick={handleShare}
                 disabled={downloading || sharing}
                 loading={sharing}
@@ -433,6 +434,7 @@ export function SummaryConfigurator({ defaultLang = "th" }: { defaultLang?: Lang
             <Button
               variant={canWebShare ? "secondary" : "primary"}
               className={canWebShare ? "flex-none" : "flex-1"}
+              size="lg"
               onClick={handleDownload}
               disabled={downloading || sharing}
               loading={downloading}
