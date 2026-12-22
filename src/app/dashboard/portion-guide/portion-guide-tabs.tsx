@@ -58,7 +58,7 @@ export function PortionGuideTabs() {
             key={c.key}
             onClick={() => setActive(c.key)}
             className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
-              active === c.key ? "bg-lime-600 text-white" : "text-neutral-400 hover:text-neutral-200"
+              active === c.key ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
             }`}
           >
             {c.label}

@@ -267,7 +267,7 @@ export function BodyCompositionCard({
             <button
               onClick={() => setMode("manual")}
               className={`rounded-md px-2.5 py-1 font-medium transition ${
-                mode === "manual" ? "bg-violet-600 text-white" : "text-neutral-400 hover:text-neutral-200"
+                mode === "manual" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
               }`}
             >
               {t("manualEntry")}
@@ -275,7 +275,7 @@ export function BodyCompositionCard({
             <button
               onClick={() => setMode("import")}
               className={`rounded-md px-2.5 py-1 font-medium transition ${
-                mode === "import" ? "bg-violet-600 text-white" : "text-neutral-400 hover:text-neutral-200"
+                mode === "import" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
               }`}
             >
               {t("importFromAI")}
@@ -299,13 +299,9 @@ export function BodyCompositionCard({
                 className={`${INPUT_CLASS} resize-y font-mono text-xs`}
               />
               {importNotice && <p className="text-xs text-amber-400">{importNotice}</p>}
-              <button
-                onClick={applyParsedText}
-                disabled={!pasteText.trim()}
-                className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:opacity-50"
-              >
+              <Button size="sm" onClick={applyParsedText} disabled={!pasteText.trim()}>
                 {t("import.convert")}
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -370,13 +366,9 @@ export function BodyCompositionCard({
                 />
               </div>
               {error && <p className="text-xs text-red-400">{error}</p>}
-              <button
-                onClick={save}
-                disabled={saving || !weightKg}
-                className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:opacity-50"
-              >
-                {saving ? t("saving") : t("saveEntry")}
-              </button>
+              <Button size="sm" onClick={save} disabled={saving || !weightKg} loading={saving} loadingLabel={t("saving")}>
+                {t("saveEntry")}
+              </Button>
             </>
           )}
         </div>

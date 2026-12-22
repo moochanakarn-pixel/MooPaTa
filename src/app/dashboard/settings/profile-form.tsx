@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-sm text-neutral-200 outline-none placeholder:text-neutral-600 focus:ring-1 focus:ring-neutral-600";
@@ -110,13 +111,16 @@ export function ProfileForm({ initialName, hasCustomAvatar }: { initialName: str
             maxLength={60}
             className={INPUT_CLASS}
           />
-          <button
+          <Button
+            size="sm"
+            className="flex-none"
             onClick={saveName}
             disabled={savingName || !name.trim() || name.trim() === (initialName ?? "")}
-            className="flex-none rounded-lg bg-lime-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-lime-500 disabled:opacity-50"
+            loading={savingName}
+            loadingLabel="..."
           >
-            {savingName ? "..." : t("save")}
-          </button>
+            {t("save")}
+          </Button>
         </div>
         {error && <p className="text-xs text-red-400">{error}</p>}
       </div>

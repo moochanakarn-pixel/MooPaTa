@@ -1501,6 +1501,53 @@ achievements, activity detail, weight-training) เข้าถึงผ่า�
       `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit — **wave ถัดไป (ปุ่มที่เหลือ
       ซึ่งส่วนใหญ่กลายเป็นปุ่มสีธีมเฉพาะที่ตั้งใจไม่แตะ) ไม่คุ้มทำต่อแล้ว** เว้นแต่ผู้ใช้อยากรวมสีธีมพวกนี้
       เข้าเป็นมาตรฐานเดียวจริง ๆ ซึ่งเป็นการตัดสินใจเรื่อง design ไม่ใช่แค่ refactor โครงสร้างโค้ดอีกต่อไป
+  - **Wave 3 — รวมสีธีมเฉพาะของแต่ละปุ่ม "บันทึก"/แท็บ (rose/lime/amber/violet/cyan) เข้าเป็นสีส้มแบรนด์เดียว**
+    — ผู้ใช้ตอบรับข้อเสนอท้าย wave 2 ("unify the theme colors to brand orange too") เป็น design decision
+    ที่ตั้งใจไว้แต่แรกว่าต้องรอให้ผู้ใช้ยืนยันก่อนค่อยทำ — แก้ทั้ง 13 จุดที่เจอจากการ grep
+    `bg-(rose|lime|amber|violet|cyan)-600` ทั่วแอพ (ตัวเลขเดียวกับที่สำรวจไว้ตอน wave 2):
+    - **ปุ่ม "บันทึก"/"เพิ่ม"/"แปลง" ที่ใช้ขนาด padding ตรงกับ `Button`'s size tier ใดตัวหนึ่งเป๊ะ (sm/md/xs)
+      — migrate เข้า `<Button>` ตรง ๆ** (ได้ `loading`/`loadingLabel` ไปด้วยฟรี แม้เดิมหลายจุดไม่เคยมี loading
+      state ชัดเจนมาก่อน): `food-library-view.tsx`'s edit-save (rose→sm) และ merge-duplicates (amber→xs),
+      `water-log-card.tsx`'s custom-amount "เพิ่ม" (cyan→sm), `weight-log-card.tsx`'s save (lime→sm),
+      `health-flags-form.tsx`'s save (amber→md), `profile-form.tsx`'s save-name (lime→sm),
+      `set-password-form.tsx`'s save (lime→sm), `body-composition-card.tsx`'s "แปลง"/"บันทึกผลตรวจ" (violet→sm×2)
+    - **ปุ่ม/แท็บที่ padding ไม่ตรง size ไหนเป๊ะ หรือมีข้อจำกัดเรื่องจัดตำแหน่ง (ต้องสูงเท่ากับปุ่มข้าง ๆ)
+      — สลับแค่ class สี (`bg-X-600`→`bg-[#fc4c02]`, `hover:bg-X-500`→`hover:bg-[#e04402]`, `text-white`→
+      `text-strava-ink`) โดยไม่ผ่าน `<Button>`**: `body-composition-card.tsx`'s มือ/นำเข้า mode toggle (violet,
+      flat-chip เหมือน `log-activity-form.tsx`'s mode tabs ที่ wave 2 ตั้งใจไม่บังคับเข้า `SegmentedControl`
+      ด้วยเหตุผลเดียวกัน — ไม่มี wrapper box ให้เทียบ, text-xs ไม่ใช่ text-sm), `portion-guide-tabs.tsx`'s
+      แท็บโปรตีน/คาร์บ/ไขมัน/ผัก (lime — wrapper มี `border`+`overflow-x-auto` ที่ `SegmentedControl`'s
+      `bar` variant ไม่รองรับ, `gap-1` ไม่ใช่ `gap-2`) — **`text-white`→`text-strava-ink` สำคัญเท่า ๆ กับการ
+      เปลี่ยนพื้นหลัง ไม่ใช่แค่สไตล์** เพราะตัวอักษรขาวบนส้มแบรนด์ให้ contrast แค่ 3.40:1 (ไม่ผ่าน WCAG AA
+      4.5:1 สำหรับตัวอักษรขนาดปกติ — ดูหัวข้อ "### 7. Accessibility" ด้านบนที่เคยแก้บั๊กนี้มาแล้วทั่วแอพ
+      ด้วย token `strava-ink` ตัวเดียวกัน) ลืมจุดนี้จุดเดียวจะรีกรีสชันบั๊ก contrast ที่เพิ่งแก้ไปทั้งแอพกลับมา
+    - **ข้อยกเว้นที่พบระหว่างทดสอบจริงและแก้กลับ: `food-library-view.tsx`'s "ยืนยันลบ" (confirm-delete,
+      เดิม rose) ไม่ควรเป็นสีส้มแบรนด์** — ตอนแรกทำตามรายการ rose/lime/amber/violet/cyan ที่เจอจาก grep
+      ตรง ๆ แล้วเปลี่ยนเป็นส้มเหมือนปุ่มอื่น แต่นี่เป็นปุ่ม**ยืนยันการลบ** (destructive confirm) ไม่ใช่ปุ่ม
+      "บันทึก" ธรรมดา — แอพมี `Button`'s `danger` variant (`border-red-900/60 bg-red-200/25 text-red-300`)
+      ที่ตั้งใจไว้แล้วสำหรับ `DeleteActivityButton`/`DeleteAccountButton` โดยเฉพาะ เพื่อให้ action ที่ลบข้อมูล
+      แยกสีจาก action ที่บันทึก/เพิ่มชัดเจน — ถ้าทำ "ยืนยันลบ" เป็นสีส้มเดียวกับ "บันทึก" จะทำลายสัญญาณภาพ
+      ที่แอพตั้งใจรักษาไว้ (ผู้ใช้กดลบผิดเป็นกดบันทึกง่ายขึ้นเพราะสีเหมือนกันหมด) — พบจากการเทียบ screenshot
+      จริงหลัง deploy เบื้องต้นแล้วเห็นว่าปุ่ม "ยืนยันลบ" สีส้มดูกลืนกับปุ่ม "บันทึก" อื่น ๆ ทั่วหน้า ทั้งที่
+      ควรเด่นแยกออกมาว่าเป็น action อันตราย — แก้กลับเป็น class เดียวกับ `danger` variant เป๊ะ (ไม่ผ่าน
+      `<Button>` เพราะ `py-1` ไม่ตรง size ไหน เหมือนเหตุผลเดิมที่ไม่เคย migrate ปุ่มคู่นี้มาตั้งแต่ wave 1/2)
+      — **บทเรียน: "สีธีมที่ควรรวม" (unify) กับ "สีความหมาย/สถานะ" (semantic, เช่น เขียว=ปกติ/เหลือง=เตือน/
+      แดง=อันตราย) เป็นคนละอย่างกัน แม้จะบังเอิญใช้ hue เดียวกัน (rose) ก็ตาม** — ต้องดูบริบทของปุ่มแต่ละอัน
+      ไม่ใช่แค่ไล่ตาม hex code ที่ grep เจอ
+    - **สีที่ตั้งใจไม่แตะเลย เพราะเป็นสีความหมาย/สีประจำฟีเจอร์ ไม่ใช่สีธีมของปุ่มกด**: ไอคอนวงกลมหัวการ์ด
+      ต่าง ๆ (cyan=น้ำ, lime=น้ำหนัก, violet=InBody ฯลฯ — ใช้แยกแยะการ์ดแต่ละใบด้วยตา ไม่ใช่ลำดับชั้นของ
+      action), สี BMI category (sky/lime/amber/orange ไล่ตามระดับความเสี่ยง), แถบความคืบหน้าเป้าหมาย
+      (emerald="ถึงเป้าแล้ว"), checkbox "กินวันนี้แล้ว" ของอาหารเสริม (emerald), แก้วน้ำที่หน้าไดอารี่
+      (cyan gradient — ภาพประกอบน้ำจริง ๆ ไม่ใช่สีปุ่ม), `accent-amber-500` ของ checkbox ผลตรวจสุขภาพ —
+      เปลี่ยนพวกนี้จะทำลายความหมาย/อัตลักษณ์ภาพที่ตั้งใจไว้ ไม่ใช่แค่ "สีไม่ตรงธีม"
+    - ทดสอบจริงด้วยการ seed user เปล่า + มินต์ session, เปิด `/dashboard/food/library`,
+      `/dashboard/food`, `/dashboard/nutrition`, `/dashboard/settings`, `/dashboard/portion-guide` จริง
+      ผ่าน Playwright ที่ 390px: ยืนยันทุกปุ่ม "บันทึก"/"เพิ่ม"/"แปลง" และแท็บที่ active ได้ `bg-[#fc4c02]
+      text-strava-ink` ตรงกันหมด, ปุ่ม "ยืนยันลบ" ยังเป็นสีแดง/danger ไม่ใช่ส้ม (regression-check เฉพาะจุด),
+      ไม่มี `bg-rose-600`/`bg-lime-600`/`bg-amber-600`/`bg-violet-600`/`bg-cyan-600` หลงเหลือในโค้ดเลย (grep
+      ยืนยันว่าง), ไม่มี horizontal overflow ที่หน้าตั้งค่า (เทสด้วยฟอร์มอีเมล+รหัสผ่านเปิดอยู่ ซึ่งเป็นจุด
+      ที่ยาวที่สุดของหน้า) — `npx tsc --noEmit`, `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมด
+      ก่อน commit
   - **`?bg=transparent` เหมือนการ์ดแชร์กิจกรรมเดี่ยว** — เพิ่มตามคำขอผู้ใช้ในรอบถัดมา (เดิมมีแค่การ์ด
     กิจกรรมเดี่ยวที่ทำได้) เลือกได้จากแถบ "พื้นหลัง" (ทึบ/โปร่งใส) ในหน้า configurator
     (`summary-configurator.tsx`, เก็บ state `transparent` แยกจาก `fields`, ต่อ query param

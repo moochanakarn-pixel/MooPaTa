@@ -85,13 +85,9 @@ export function SetPasswordForm({ currentEmail, verified }: { currentEmail: stri
           />
           {error && <p className="text-xs text-red-400">{error}</p>}
           {message && <p className="text-xs text-emerald-400">{message}</p>}
-          <button
-            onClick={save}
-            disabled={saving || !email || !password}
-            className="rounded-lg bg-lime-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-lime-500 disabled:opacity-50"
-          >
-            {saving ? t("saving") : t("save")}
-          </button>
+          <Button size="sm" onClick={save} disabled={saving || !email || !password} loading={saving} loadingLabel={t("saving")}>
+            {t("save")}
+          </Button>
         </div>
       )}
     </div>

@@ -167,13 +167,9 @@ function EditForm({ food, onCancel, onSaved }: { food: LibraryFood; onCancel: ()
       </div>
       {error && <p className="text-xs text-red-400">{error}</p>}
       <div className="flex gap-2">
-        <button
-          onClick={save}
-          disabled={saving}
-          className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-rose-500 disabled:opacity-50"
-        >
-          {saving ? "กำลังบันทึก..." : "บันทึก"}
-        </button>
+        <Button size="sm" onClick={save} disabled={saving} loading={saving} loadingLabel="กำลังบันทึก...">
+          บันทึก
+        </Button>
         <Button variant="secondary" size="sm" onClick={onCancel}>
           ยกเลิก
         </Button>
@@ -319,13 +315,9 @@ export function FoodLibraryView({ foods }: { foods: LibraryFood[] }) {
             แค่ชี้ไปที่เมนูเดียวกันแทน
           </p>
           {mergeError && <p className="mt-1 text-xs text-red-400">{mergeError}</p>}
-          <button
-            onClick={mergeDuplicates}
-            disabled={merging}
-            className="mt-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-amber-500 disabled:opacity-50"
-          >
-            {merging ? "กำลังรวม..." : "รวมเมนูซ้ำทั้งหมด"}
-          </button>
+          <Button size="xs" className="mt-2" onClick={mergeDuplicates} disabled={merging} loading={merging} loadingLabel="กำลังรวม...">
+            รวมเมนูซ้ำทั้งหมด
+          </Button>
         </div>
       )}
 
@@ -462,7 +454,7 @@ export function FoodLibraryView({ foods }: { foods: LibraryFood[] }) {
                   <button
                     onClick={() => confirmDelete(f.id)}
                     disabled={deleting}
-                    className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-medium text-white transition hover:bg-rose-500 disabled:opacity-50"
+                    className="rounded-lg border border-red-900/60 bg-red-200/25 px-3 py-1 text-xs font-medium text-red-300 transition hover:border-red-800 hover:bg-red-200/40 disabled:opacity-50"
                   >
                     {deleting ? "กำลังลบ..." : "ยืนยันลบ"}
                   </button>

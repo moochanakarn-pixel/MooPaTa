@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 
 export interface HealthFlagsInitial {
   highCholesterol: boolean;
@@ -85,13 +86,9 @@ export function HealthFlagsForm({ initial }: { initial: HealthFlagsInitial }) {
       {error && <p className="text-xs text-red-400">{error}</p>}
 
       {dirty && (
-        <button
-          onClick={save}
-          disabled={saving}
-          className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-500 disabled:opacity-50"
-        >
-          {saving ? t("saving") : t("save")}
-        </button>
+        <Button onClick={save} disabled={saving} loading={saving} loadingLabel={t("saving")}>
+          {t("save")}
+        </Button>
       )}
 
       <p className="text-xs text-neutral-600">{t("disclaimer")}</p>

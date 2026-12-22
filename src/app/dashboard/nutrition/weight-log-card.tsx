@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 import { WeightTrendChart, type WeightPoint } from "./weight-trend-chart";
 
 export interface WeightLogEntry {
@@ -86,13 +87,9 @@ export function WeightLogCard({ logs }: { logs: WeightLogEntry[] }) {
           placeholder={t("weightPlaceholder")}
           className={INPUT_CLASS}
         />
-        <button
-          onClick={save}
-          disabled={saving || !value}
-          className="rounded-lg bg-lime-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-lime-500 disabled:opacity-50"
-        >
-          {saving ? t("saving") : t("save")}
-        </button>
+        <Button size="sm" onClick={save} disabled={saving || !value} loading={saving} loadingLabel={t("saving")}>
+          {t("save")}
+        </Button>
       </div>
       {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/button";
 export interface WaterLogEntry {
   id: string;
   ml: number;
@@ -215,13 +216,9 @@ export function WaterLogCard({
           placeholder={t("customPlaceholder")}
           className="w-32 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 outline-none placeholder:text-neutral-600 focus:ring-1 focus:ring-neutral-600"
         />
-        <button
-          onClick={() => addWater(Number(customMl))}
-          disabled={adding !== null || !customMl}
-          className="rounded-lg bg-cyan-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-cyan-500 disabled:opacity-50"
-        >
+        <Button size="sm" onClick={() => addWater(Number(customMl))} disabled={adding !== null || !customMl}>
           {t("add")}
-        </button>
+        </Button>
         {lastEntry && (
           <button
             onClick={undoLast}
