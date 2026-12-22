@@ -1202,6 +1202,8 @@
     "toggleAriaLabel": "แสดง{label}",
     "moveUpAriaLabel": "เลื่อน{label}ขึ้น",
     "moveDownAriaLabel": "เลื่อน{label}ลง",
+    "moveToTopAriaLabel": "ย้าย{label}ไปบนสุด",
+    "moveToBottomAriaLabel": "ย้าย{label}ไปล่างสุด",
     "previewTitle": "ตัวอย่าง",
     "previewAlt": "ตัวอย่างการ์ดสรุปผล",
     "selectAtLeastOne": "เลือกข้อมูลอย่างน้อย 1 อย่างก่อนสร้างรูป"

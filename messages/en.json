@@ -1202,6 +1202,8 @@
     "toggleAriaLabel": "Show {label}",
     "moveUpAriaLabel": "Move {label} up",
     "moveDownAriaLabel": "Move {label} down",
+    "moveToTopAriaLabel": "Move {label} to the top",
+    "moveToBottomAriaLabel": "Move {label} to the bottom",
     "previewTitle": "Preview",
     "previewAlt": "Summary card preview",
     "selectAtLeastOne": "Select at least 1 field before creating an image"

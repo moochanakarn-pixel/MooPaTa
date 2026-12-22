@@ -309,17 +309,54 @@ export function SummaryConfigurator({ defaultLang = "th" }: { defaultLang?: Lang
                   used on. Confirmed by replaying a real touch-drag gesture
                   via CDP against the old implementation: order never
                   changed. Buttons work identically with a mouse, a finger,
-                  or a screen reader's activate gesture. */}
-              <div className="flex flex-none flex-col gap-0.5">
+                  or a screen reader's activate gesture.
+
+                  A 2x2 grid, not a single stacked column: the left column
+                  jumps straight to the top/bottom (solves moving an item far
+                  in a 9-item list taking many taps with step-only arrows),
+                  the right column is the original single-step up/down. Each
+                  button is sized ~32px (up from the original ~24x28px) —
+                  still short of the textbook 44px minimum touch target, but
+                  a real improvement within what a 9-row list on a narrow
+                  phone screen can afford without the row height ballooning;
+                  a mis-tap on a disabled-at-the-boundary button is also
+                  harmless (it's a no-op, not a destructive action), so this
+                  doesn't need to hit that bar as strictly as, say, a delete
+                  button would. */}
+              <div className="grid flex-none grid-flow-col grid-rows-2 gap-1">
+                <button
+                  type="button"
+                  aria-label={t("moveToTopAriaLabel", { label })}
+                  disabled={i === 0}
+                  onClick={() => reorder(i, 0)}
+                  className="flex h-8 w-8 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
+                >
+                  <svg viewBox="0 0 12 9" fill="none" className="h-3 w-3.5">
+                    <path d="M1 4 6 1l5 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M1 8 6 5l5 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
                 <button
                   type="button"
                   aria-label={t("moveUpAriaLabel", { label })}
                   disabled={i === 0}
                   onClick={() => reorder(i, i - 1)}
-                  className="flex h-6 w-7 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
+                  className="flex h-8 w-8 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
                 >
-                  <svg viewBox="0 0 12 8" fill="none" className="h-2.5 w-3">
+                  <svg viewBox="0 0 12 8" fill="none" className="h-3 w-3.5">
                     <path d="M1 7 6 1l5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("moveToBottomAriaLabel", { label })}
+                  disabled={i === fields.length - 1}
+                  onClick={() => reorder(i, fields.length - 1)}
+                  className="flex h-8 w-8 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
+                >
+                  <svg viewBox="0 0 12 9" fill="none" className="h-3 w-3.5">
+                    <path d="M1 1 6 4l5-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M1 5 6 8l5-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
                 <button
@@ -327,9 +364,9 @@ export function SummaryConfigurator({ defaultLang = "th" }: { defaultLang?: Lang
                   aria-label={t("moveDownAriaLabel", { label })}
                   disabled={i === fields.length - 1}
                   onClick={() => reorder(i, i + 1)}
-                  className="flex h-6 w-7 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
+                  className="flex h-8 w-8 items-center justify-center rounded border border-neutral-700 text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-neutral-700 disabled:hover:text-neutral-400"
                 >
-                  <svg viewBox="0 0 12 8" fill="none" className="h-2.5 w-3">
+                  <svg viewBox="0 0 12 8" fill="none" className="h-3 w-3.5">
                     <path d="M1 1 6 7l5-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -345,7 +382,7 @@ export function SummaryConfigurator({ defaultLang = "th" }: { defaultLang?: Lang
                   className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${f.enabled ? "left-4" : "left-0.5"}`}
                 />
               </button>
-              <span className="text-sm text-neutral-200">{label}</span>
+              <span className="min-w-0 flex-1 text-sm text-neutral-200">{label}</span>
             </li>
             );
           })}
