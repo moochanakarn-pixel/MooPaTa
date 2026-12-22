@@ -90,15 +90,18 @@ const dict = {
     // input fields not meant to be shared). Meal labels are their own copy
     // here rather than reusing src/lib/food.ts's MEAL_TYPE_LABEL, which is
     // Thai-only — same reasoning as the angle labels on the before-after
-    // card above.
+    // card above. Each item's own p/c/f (see the route's foodlist block) is
+    // built as styled JSX directly rather than through an i18n string
+    // function like the rest of this file — the "p"/"c"/"f" suffixes are
+    // literal, untranslated letters (same convention the app itself uses
+    // for a food log row's macro line), and the colored dots need real
+    // elements, not something a plain template-string formatter can hold.
     foodListTitle: "รายการอาหารวันนี้",
     mealBreakfastLabel: "มื้อเช้า",
     mealLunchLabel: "มื้อกลางวัน",
     mealDinnerLabel: "มื้อเย็น",
     mealSnackLabel: "ของว่าง",
     mealUnspecifiedLabel: "ไม่ระบุมื้อ",
-    foodItemLine: (name: string, quantity: number, unitLabel: string, calories: number) =>
-      `${name} — ${quantity} ${unitLabel} · ${calories} kcal`,
     // Same "truncate visibly, never silently" convention as the activity
     // card's listTruncatedNote above.
     foodListTruncatedNote: (n: number) => `+ อีก ${n} รายการไม่แสดงในรูปนี้`,
@@ -238,8 +241,6 @@ const dict = {
     mealDinnerLabel: "Dinner",
     mealSnackLabel: "Snack",
     mealUnspecifiedLabel: "Unspecified meal",
-    foodItemLine: (name: string, quantity: number, unitLabel: string, calories: number) =>
-      `${name} — ${quantity} ${unitLabel} · ${calories} kcal`,
     foodListTruncatedNote: (n: number) => `+ ${n} more items not shown`,
 
     exercisesListTitle: "Exercises",

@@ -72,9 +72,9 @@ const HEATMAP_BLOCK_HEIGHT = 190;
 const STREAK_BLOCK_HEIGHT = 180;
 const WEIGHT_BLOCK_HEIGHT = 180;
 const FOODLIST_BASE_HEIGHT = 150;
-const FOODLIST_MEAL_HEADER_HEIGHT = 40; // per meal-group label line
-const FOODLIST_ITEM_HEIGHT = 32; // per visible food-log line
-const FOODLIST_GROUP_GAP = 18; // matches the foodlist block's own inter-group `gap: 18`
+const FOODLIST_MEAL_HEADER_HEIGHT = 64; // per meal-group pill badge (incl. its own marginBottom)
+const FOODLIST_ITEM_HEIGHT = 120; // per visible food-log row (name+qty line, kcal+p/c/f line, padding)
+const FOODLIST_GROUP_GAP = 16; // matches the foodlist block's own inter-group `gap`
 const FOODLIST_TRUNCATED_HEIGHT = 40; // the "+N not shown" line, only when truncated
 
 function mealLabel(t: ReturnType<typeof shareT>, key: string): string {
@@ -454,18 +454,67 @@ export async function GET(req: NextRequest) {
       node: (
         <div key="foodlist" style={cardStyle}>
           <span style={{ ...titleStyle, textShadow }}>{t.foodListTitle}</span>
-          <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 22 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: FOODLIST_GROUP_GAP, marginTop: 28 }}>
             {mealGroups.map((g) => (
-              <div key={g.mealKey || "none"} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <span style={{ fontSize: 25, fontWeight: 700, color: "#fc4c02", textShadow }}>{mealLabel(t, g.mealKey)}</span>
-                {g.items.map((item) => {
-                  const m = macrosForGrams(item.food, item.grams);
-                  return (
-                    <span key={item.id} style={{ fontSize: 24, color: "#d4d4d4", textShadow }}>
-                      {t.foodItemLine(item.food.name, Math.round(item.grams), item.food.unitLabel, Math.round(m.calories))}
-                    </span>
-                  );
-                })}
+              <div key={g.mealKey || "none"} style={{ display: "flex", flexDirection: "column" }}>
+                {/* Pill badge rather than plain text — ties this heading to
+                    the same rounded-pill language as the card's top
+                    "สรุปผลประจำวัน" badge instead of introducing a new motif,
+                    and separates each meal's items more clearly than a bare
+                    colored label did. */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignSelf: "flex-start",
+                    padding: "7px 20px",
+                    borderRadius: 999,
+                    background: badgeBg("252,76,2"),
+                    marginBottom: 16,
+                  }}
+                >
+                  <span style={{ fontSize: 23, fontWeight: 700, color: "#fc4c02", textShadow, letterSpacing: 0.3 }}>
+                    {mealLabel(t, g.mealKey)}
+                  </span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  {g.items.map((item, i) => {
+                    const m = macrosForGrams(item.food, item.grams);
+                    const isLast = i === g.items.length - 1;
+                    return (
+                      // Each row: name/quantity on top, kcal + a p/c/f dot
+                      // for each macro below — the dot colors are the exact
+                      // same #38bdf8/#f59e0b/#f43f5e used by the "macro"
+                      // block's own legend above, so a glance at either
+                      // block reads the same color as the same macro.
+                      <div
+                        key={item.id}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 10,
+                          paddingTop: 18,
+                          paddingBottom: 18,
+                          borderBottom: isLast ? "none" : "1px solid rgba(255,255,255,0.07)",
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20 }}>
+                          <span style={{ fontSize: 26, fontWeight: 600, color: "#e8e8e3", textShadow }}>{item.food.name}</span>
+                          <span style={{ fontSize: 21, color: "#8f8f8a", textShadow, whiteSpace: "nowrap" }}>
+                            {Math.round(item.grams)} {item.food.unitLabel}
+                          </span>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+                          <span style={{ fontSize: 23, fontWeight: 700, color: "#fc4c02", textShadow }}>
+                            {Math.round(m.calories)} kcal
+                          </span>
+                          <MacroDot color="#38bdf8" value={Math.round(m.proteinG)} suffix="p" textShadow={textShadow} />
+                          <MacroDot color="#f59e0b" value={Math.round(m.carbG)} suffix="c" textShadow={textShadow} />
+                          <MacroDot color="#f43f5e" value={Math.round(m.fatG)} suffix="f" textShadow={textShadow} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ))}
             {foodItemsTruncated > 0 && (
@@ -725,6 +774,21 @@ export async function GET(req: NextRequest) {
       "Cache-Control": "private, max-age=120",
     },
   });
+}
+
+// One "● Np" chip used per macro on each foodlist item row — pulled out
+// since it repeats 3x per item (up to MAX_FOOD_ITEMS times total) and takes
+// the same 3 args every time bar the color/value/suffix.
+function MacroDot({ color, value, suffix, textShadow }: { color: string; value: number; suffix: string; textShadow: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+      <div style={{ display: "flex", width: 9, height: 9, borderRadius: 999, background: color }} />
+      <span style={{ fontSize: 21, color: "#b5b5b0", textShadow }}>
+        {value}
+        {suffix}
+      </span>
+    </div>
+  );
 }
 
 function WaterIcon() {

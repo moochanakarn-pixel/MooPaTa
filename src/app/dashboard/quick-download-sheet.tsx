@@ -35,6 +35,7 @@ export function QuickDownloadSheet({
   closeLabel,
   defaultLang,
   hrefBase,
+  forceTransparent = true,
 }: {
   triggerLabel: string;
   triggerClassName: string;
@@ -50,6 +51,21 @@ export function QuickDownloadSheet({
   closeLabel: string;
   defaultLang: ShareLang;
   hrefBase: string;
+  // Default true to keep every existing caller's behavior (weekly/monthly
+  // trend, nutrition summary) exactly as it was — those are meant to be
+  // layered onto an IG/Line story photo, so the card's own opaque
+  // background would just get in the way. The daily-summary download on
+  // the food diary (food-log-view.tsx) is the one caller that passes
+  // `false`: that card is meant to be viewed on its own (sent straight to a
+  // coach in a chat), where `?bg=transparent`'s heavy multi-direction text
+  // outline — built so text stays legible over an arbitrary photo — just
+  // reads as a cartoonish sticker against whatever solid color the
+  // recipient's gallery/viewer app fills transparent pixels with instead.
+  // The route's own gradient background and (for non-transparent) lack of
+  // any text-shadow at all already is the properly designed look; this
+  // flag just stops this component from overriding that with `bg=
+  // transparent` unconditionally the way it does for every other caller.
+  forceTransparent?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState<ShareLang>(defaultLang);
@@ -64,10 +80,13 @@ export function QuickDownloadSheet({
     setCanWebShare(typeof navigator !== "undefined" && "share" in navigator && "canShare" in navigator);
   }, []);
 
-  // Always transparent now — background used to be a user choice here too
+  // Transparent by default — background used to be a user choice here too
   // (like ShareActivityButton/SummaryConfigurator's own cards) but was
-  // removed to cut down on decisions in this sheet.
-  const href = `${hrefBase}${hrefBase.includes("?") ? "&" : "?"}lang=${lang}&bg=transparent${hideLogo ? "&logo=hide" : ""}`;
+  // removed to cut down on decisions in this sheet. See `forceTransparent`
+  // above for the one caller that opts out.
+  const href = `${hrefBase}${hrefBase.includes("?") ? "&" : "?"}lang=${lang}${forceTransparent ? "&bg=transparent" : ""}${
+    hideLogo ? "&logo=hide" : ""
+  }`;
 
   // Fetches the PNG ourselves instead of a plain `<a href download>` — the
   // route behind `hrefBase` can be genuinely slow to render (real Satori/

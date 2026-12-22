@@ -733,6 +733,12 @@ export function FoodLogView({
             closeLabel={tc("close")}
             defaultLang={locale === "en" ? "en" : "th"}
             hrefBase={`/api/share/daily-summary?date=${viewDate}&fields=cal,macro,foodlist`}
+            // This card is meant to be viewed on its own (sent straight to
+            // a coach), not layered onto a story photo — the transparent
+            // mode's heavy text outline reads as a cartoonish sticker
+            // against whatever a gallery/chat app fills transparent pixels
+            // with instead. Use the card's own actual designed background.
+            forceTransparent={false}
           />
         </div>
         <NutrientOverview pages={nutrientPages} extraPage={micronutrientPage} />
