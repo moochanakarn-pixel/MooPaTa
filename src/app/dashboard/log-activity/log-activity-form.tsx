@@ -565,14 +565,27 @@ export function LogActivityForm({
         setPhotoError(photoErrorMessage(data.error ?? ""));
         return;
       }
-      const parsed: ParsedActivity = data.parsed;
+      // Same defensive fallback as PhotoMealPanel's `data.items ?? []` — res.ok
+      // doesn't guarantee `data.parsed` is actually present (res.json()'s own
+      // .catch(() => ({})) above already anticipates a malformed body), and
+      // feeding undefined into applyParsed() would throw reading `.type` off it.
+      const parsed: ParsedActivity | undefined = data.parsed;
+      if (!parsed) {
+        setPhotoError(t("photoAnalyzeFailed"));
+        return;
+      }
       const gotAnything = applyParsed(parsed);
       clearPhotoPending();
       if (!gotAnything) {
         setPhotoError(t("photoNoData"));
         return;
       }
-      setMode("manual");
+      // Functional update rather than a bare setMode("manual") — the analyze
+      // call can take several seconds, and if the user got impatient and
+      // switched to another tab while waiting (e.g. "นำเข้าจาก AI" to paste
+      // instead), a result arriving afterward shouldn't silently snap them
+      // back to a tab they already navigated away from.
+      setMode((prev) => (prev === "photo" ? "manual" : prev));
     } catch {
       setPhotoError(t("photoAnalyzeFailed"));
     } finally {
@@ -742,10 +755,18 @@ export function LogActivityForm({
     <>
     {celebrations && <CelebrationOverlay celebrations={celebrations} unit={unitSystem} onContinue={handleCelebrationContinue} />}
     <div className="space-y-4 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-5">
-      <div className="flex gap-1.5 text-xs">
+      {/* flex-wrap + whitespace-nowrap on each button: a 3rd tab (added for the
+          photo-import mode) pushed the row's total width past what fits at
+          narrower mobile widths (~360px) in English, where the labels are
+          longer than Thai's. Without these, the row didn't wrap as a whole —
+          the browser wrapped words *inside* each button instead ("Manual" /
+          "entry" on two lines), the same bug class fixed elsewhere in this
+          app (food/page.tsx's diary header links, trend-chart.tsx's header) —
+          confirmed via a real 360px-viewport screenshot before this fix. */}
+      <div className="flex flex-wrap gap-1.5 text-xs">
         <button
           onClick={() => setMode("manual")}
-          className={`rounded-md px-2.5 py-1 font-medium transition ${
+          className={`whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition ${
             mode === "manual" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
           }`}
         >
@@ -753,7 +774,7 @@ export function LogActivityForm({
         </button>
         <button
           onClick={() => setMode("import")}
-          className={`rounded-md px-2.5 py-1 font-medium transition ${
+          className={`whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition ${
             mode === "import" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
           }`}
         >
@@ -761,7 +782,7 @@ export function LogActivityForm({
         </button>
         <button
           onClick={() => setMode("photo")}
-          className={`rounded-md px-2.5 py-1 font-medium transition ${
+          className={`whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition ${
             mode === "photo" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
           }`}
         >

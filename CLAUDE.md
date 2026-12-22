@@ -2016,6 +2016,32 @@ achievements, activity detail, weight-training) เข้าถึงผ่า�
       `ANTHROPIC_API_KEY` จริง (เหมือนกับ "ถ่ายรูปอาหาร (AI)" ตอนสร้างครั้งแรก — ต้องรอทดสอบบน
       production หลัง deploy + ตั้ง key จริง) — `npx tsc --noEmit`, `npm run build`, `npm run test`
       (230 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
+    - **บั๊กที่พบจากการ "ตรวจบัค" ทันทีหลัง ship ฟีเจอร์นี้ (ไม่ใช่ user report) — แท็บที่ 3 ("ถ่ายรูป
+      (AI)") ทำให้ตัวอักษรในแท็บเดิมตัดคำภายในตัวเองบนจอแคบภาษาอังกฤษ** — แถวแท็บเดิม (`<div
+      className="flex gap-1.5 text-xs">`) ไม่มี `flex-wrap` มาตั้งแต่แรก ใช้ได้เพราะเดิมมีแค่ 2 แท็บ
+      ("กรอกเอง"/"นำเข้าจาก AI") พอดีกับความกว้างที่ 360-390px เสมอ — พอเพิ่มแท็บที่ 3 เข้าไป ความกว้าง
+      รวมที่ภาษาอังกฤษ ("Manual entry"/"Import from AI"/"Photo (AI)" ยาวกว่าไทย) เกินพื้นที่ที่ 360px
+      (viewport ที่ CLAUDE.md เคยใช้ตรวจบั๊กคล้ายกันมาก่อน — ดู "แถบปุ่มลัดหน้าแรก" ด้านบน) แต่ไม่เกิน
+      ที่ 390px เลยรอดจากการทดสอบตอนสร้างฟีเจอร์ครั้งแรก (ทดสอบแค่ 390px) — ยืนยันจริงด้วย Playwright:
+      วัด `getClientRects()` ของข้อความในปุ่ม "Manual entry" ที่ 360px ได้ 2 rects (ตัดคำเป็น "Manual"/
+      "entry" คนละบรรทัดใน*ปุ่มเดียวกัน*) พร้อม screenshot ยืนยันทั้ง 3 ปุ่มตัดคำแบบนี้หมด — บั๊กคลาส
+      เดียวกับที่ CLAUDE.md บันทึกไว้หลายจุดแล้ว (แถวลิงก์หน้าไดอารี่, หัวข้อ `TrendChart`) — แก้ด้วย
+      pattern เดียวกันเป๊ะ: เพิ่ม `flex-wrap` ที่ container + `whitespace-nowrap` ที่แต่ละปุ่ม (ปุ่มที่ไม่
+      พอแถวเดียวจะตกไปทั้งปุ่มเป็นแถวใหม่ แทนที่จะตัดคำกลางปุ่ม) — ทดสอบซ้ำยืนยัน `getClientRects()` ของ
+      "Manual entry" เหลือ 1 rect ที่ 360px ("Photo (AI)" ตกไปอยู่แถวที่สองแทน ไม่มีการตัดคำ), ไม่มี
+      horizontal overflow ทั้งภาษาไทย/อังกฤษที่ 360/390px (`scrollWidth === clientWidth` ทุกกรณี)
+    - **เพิ่มความทนทาน**: `applyParsed()` เรียกด้วย `data.parsed` ที่อาจเป็น `undefined` ถ้า response
+      ไม่ตรงรูปแบบที่คาด (`res.ok` ไม่ได้การันตีว่า body มี `parsed` จริง — ตัว `res.json().catch(() =>
+      ({}))` ข้างบนก็เผื่อเคส body ไม่ใช่ JSON อยู่แล้ว) เพิ่ม guard คืน `photoAnalyzeFailed` ถ้า
+      `data.parsed` ไม่มี แทนปล่อยให้ throw TypeError (เดิมจะโดน `catch` ข้างนอกจับไว้เงียบ ๆ อยู่แล้ว
+      ไม่ crash แต่ error message ที่ได้เป็นผลพลอยได้ไม่ตั้งใจ ไม่ใช่ path ที่ตั้งใจออกแบบ) ตาม pattern
+      เดียวกับ `PhotoMealPanel`'s `data.items ?? []` — และเปลี่ยน `setMode("manual")` ท้าย flow สำเร็จ
+      เป็น functional update `setMode((prev) => (prev === "photo" ? "manual" : prev))` กันกรณีผู้ใช้
+      สลับไปแท็บอื่นระหว่างรอผล AI (เรียก vision ใช้เวลาหลายวินาที) แล้วโดนดึงกลับมาแท็บ "กรอกเอง" แบบ
+      ไม่ทันตั้งตัวตอนผลกลับมาทีหลัง — ทดสอบจริงด้วย Playwright ยืนยันทั้ง regression ของโหมด paste-import
+      เดิม (ยังเติมฟิลด์ถูกต้องหลัง refactor `applyParsedText`→`applyParsed`) และ error/cancel flow ของ
+      โหมดถ่ายรูปยังทำงานถูกต้องเหมือนเดิมหลังแก้ทั้งสองจุด — `npx tsc --noEmit`, `npm run build`,
+      `npm run test` (230 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
   - **`Activity.avgSpeedMs` คำนวณจากระยะทาง+เวลาให้อัตโนมัติตอนบันทึก/แก้ไขกิจกรรมเอง** — เดิม POST
     `/api/activity/manual` และ PATCH `/api/activity/[id]` เก็บแค่ `distanceMeters`/`durationSec` ที่
     กรอกมาตรง ๆ ไม่เคยคำนวณ `avgSpeedMs` เลยไม่ว่าจะกรอกเองหรือ import จาก AI ทั้งที่มีข้อมูลพอคำนวณ
