@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { localDateKey } from "@/lib/streak";
+import { Button, IconButton, SegmentedControl } from "@/components/button";
 
 // "list" only makes sense for an activity that actually logged exercises —
 // filtered out of the options shown otherwise (see `hasExercises` below)
@@ -236,7 +237,8 @@ export function ShareActivityButton({
 
   return (
     <>
-      <button
+      <Button
+        size="sm"
         onClick={() => {
           // Otherwise a failed download's error message survives closing
           // the sheet and reappears immediately on reopen, before any new
@@ -244,20 +246,21 @@ export function ShareActivityButton({
           setDownloadFailed(false);
           setOpen(true);
         }}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
+        icon={
+          <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+            <path
+              d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path d="M4 15.5v.5A1.5 1.5 0 0 0 5.5 17.5h9a1.5 1.5 0 0 0 1.5-1.5v-.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+        }
       >
-        <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-          <path
-            d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M4 15.5v.5A1.5 1.5 0 0 0 5.5 17.5h9a1.5 1.5 0 0 0 1.5-1.5v-.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
         {tc("downloadImage")}
-      </button>
+      </Button>
 
       {open && (
         <div className="fixed inset-0 z-40 bg-black/60" onClick={() => setOpen(false)}>
@@ -268,46 +271,24 @@ export function ShareActivityButton({
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-neutral-700" />
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-medium text-neutral-200">{t("title")}</h2>
-              <button
-                onClick={() => setOpen(false)}
-                aria-label={tc("close")}
-                className="-m-1 rounded-lg p-1 text-neutral-500 transition hover:bg-neutral-800 hover:text-neutral-300"
-              >
+              <IconButton onClick={() => setOpen(false)} aria-label={tc("close")}>
                 <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5">
                   <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
-              </button>
+              </IconButton>
             </div>
 
             <p className="mb-1.5 text-xs text-neutral-500">{tc("language")}</p>
-            <div className="mb-3 flex gap-2 rounded-xl bg-neutral-950 p-1">
-              {LANG_OPTIONS.map((o) => (
-                <button
-                  key={o.value}
-                  onClick={() => setLang(o.value)}
-                  className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                    lang === o.value ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
-                  }`}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl size="sm" className="mb-3" value={lang} onChange={setLang} options={LANG_OPTIONS} />
 
             <p className="mb-1.5 text-xs text-neutral-500">{t("cardStyle")}</p>
-            <div className="mb-3 flex gap-2 rounded-xl bg-neutral-950 p-1">
-              {styleValues.map((v) => (
-                <button
-                  key={v}
-                  onClick={() => setStyle(v)}
-                  className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                    style === v ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
-                  }`}
-                >
-                  {STYLE_LABEL[v]}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              size="sm"
+              className="mb-3"
+              value={style}
+              onChange={setStyle}
+              options={styleValues.map((v) => ({ value: v, label: STYLE_LABEL[v] }))}
+            />
 
             <label className="mb-3 flex items-center gap-2 text-xs text-neutral-400">
               <input
@@ -354,76 +335,50 @@ export function ShareActivityButton({
 
             <div className="flex gap-2">
               {canWebShare && (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  className="flex-1"
                   onClick={handleShare}
                   disabled={downloading || sharing}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {sharing ? (
-                    <>
-                      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 animate-spin">
-                        <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.7" strokeOpacity="0.3" />
-                        <path d="M17.5 10a7.5 7.5 0 0 0-7.5-7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                      </svg>
-                      {tc("generatingImage")}
-                    </>
-                  ) : (
-                    <>
-                      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                        <path
-                          d="M10 3v9M6.5 6.5 10 3l3.5 3.5"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M5 10v5.5A1.5 1.5 0 0 0 6.5 17h7a1.5 1.5 0 0 0 1.5-1.5V10"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      {tc("share")}
-                    </>
-                  )}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={handleDownload}
-                disabled={downloading || sharing}
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  canWebShare
-                    ? "flex-none border border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                    : "flex-1 bg-[#fc4c02] text-strava-ink hover:bg-[#e04402]"
-                }`}
-              >
-                {downloading ? (
-                  <>
-                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 animate-spin">
-                      <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.7" strokeOpacity="0.3" />
-                      <path d="M17.5 10a7.5 7.5 0 0 0-7.5-7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                    </svg>
-                    {tc("generatingImage")}
-                  </>
-                ) : (
-                  <>
+                  loading={sharing}
+                  loadingLabel={tc("generatingImage")}
+                  icon={
                     <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                      <path d="M10 3v9M6.5 6.5 10 3l3.5 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                       <path
-                        d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5"
+                        d="M5 10v5.5A1.5 1.5 0 0 0 6.5 17h7a1.5 1.5 0 0 0 1.5-1.5V10"
                         stroke="currentColor"
                         strokeWidth="1.7"
                         strokeLinecap="round"
-                        strokeLinejoin="round"
                       />
-                      <path d="M4 15.5v.5A1.5 1.5 0 0 0 5.5 17.5h9a1.5 1.5 0 0 0 1.5-1.5v-.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                     </svg>
-                    {canWebShare ? t("downloadShort") : tc("downloadImage")}
-                  </>
-                )}
-              </button>
+                  }
+                >
+                  {tc("share")}
+                </Button>
+              )}
+              <Button
+                variant={canWebShare ? "secondary" : "primary"}
+                className={canWebShare ? "flex-none" : "flex-1"}
+                onClick={handleDownload}
+                disabled={downloading || sharing}
+                loading={downloading}
+                loadingLabel={tc("generatingImage")}
+                icon={
+                  <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                    <path
+                      d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M4 15.5v.5A1.5 1.5 0 0 0 5.5 17.5h9a1.5 1.5 0 0 0 1.5-1.5v-.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  </svg>
+                }
+              >
+                {canWebShare ? t("downloadShort") : tc("downloadImage")}
+              </Button>
             </div>
             {downloadFailed && (
               <p className="mt-2 text-center text-xs text-red-400">{tc("downloadFailed")}</p>

@@ -1385,6 +1385,55 @@ achievements, activity detail, weight-training) เข้าถึงผ่า�
         label/เลย์เอาต์ถูกต้องไม่มี overflow เช่นกัน, axe-core (`button-name`/`label`/`select-name`) ได้ 0
         violation — `npx tsc --noEmit`, `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน
         commit
+  - **`src/components/button.tsx` — shared `Button`/`IconButton`/`SegmentedControl` component ชุดแรก
+    ของแอพ (ก่อนหน้านี้ไม่มี shared UI component เลยแม้แต่ไฟล์เดียว, `src/components/` ไม่เคยมีมาก่อน)**
+    — ผู้ใช้ถามภาพรวมว่า "มีสิ่งที่ไม่ได้ใช้เเละไม่ควรมีมั้ย" ตรวจพบ (ผ่าน agent สำรวจโค้ดจริง, grep ทั้ง
+    โปรเจกต์) ว่า 35 ไฟล์ต่างคน ต่างประกาศ `<button>` ของตัวเองพร้อม Tailwind class เต็ม ไม่มี component
+    กลางเลย — 19 ไฟล์ในนั้นซ้ำ pattern `flex items-center justify-center rounded` แทบเป๊ะ ๆ และที่ชัดสุด
+    คือปุ่ม "ดาวน์โหลด/แชร์" ของ `ShareActivityButton`/`QuickDownloadSheet`/`SummaryConfigurator` ซ้ำกัน
+    ไบต์ต่อไบต์ 3 ไฟล์ (สปินเนอร์ตอนโหลด, ปุ่มปิด X, แถบแท็บเลือกภาษา/สไตล์) — ผลคือบั๊ก "กดครั้งแรกแล้ว
+    เงียบไปพักนึง กดซ้ำได้ไฟล์ซ้ำ" (ดู "ปุ่มดาวน์โหลดทั้งหมด...เคยกดแล้วเงียบไปพักนึง" ด้านบน) ที่แก้ใน
+    ไฟล์เดียวต้องไล่ไปแก้ซ้ำอีก 2 ไฟล์ด้วยมือตอนนั้น — เริ่มจาก "wave แรก" แค่ 3 ไฟล์นี้ (ไม่ไล่ย้ายทั้ง
+    35 ไฟล์รวดเดียว เสี่ยง regression กับแอพที่ผ่าน accessibility/contrast audit มาหลายรอบแล้วเกินไป)
+    เพราะเป็นจุดที่พิสูจน์แล้วว่าซ้ำกันจริง ไม่ใช่แค่ "หน้าตาคล้ายกัน"
+    - **`Button`** — `variant: "primary" | "secondary"` (primary = พื้นส้มแบรนด์ + `text-strava-ink`
+      ตามธรรมเนียม contrast ที่ตั้งไว้แล้วในหัวข้อ "### 7. Accessibility", secondary = ขอบเทา), `size:
+      "sm" | "md"` (sm = ปุ่มแท็บเล็ก, md = ปุ่ม CTA หลัก), `loading`/`loadingLabel` สลับเป็นสปินเนอร์+
+      ข้อความ (fallback เป็น `children` ถ้าไม่ส่ง `loadingLabel`) พร้อม `disabled={disabled || loading}`
+      อัตโนมัติ, `icon` โชว์แค่ตอนไม่ loading — **ไม่ฝัง `flex-1`/`flex-none` ไว้ในตัว component เอง**
+      ปล่อยให้ผู้เรียกส่งผ่าน `className` ตามที่แอพทำกันอยู่แล้วทุกจุด (เลย์เอาต์เป็นเรื่องของบริบทที่ใช้
+      ไม่ใช่ของปุ่มเอง)
+    - **`IconButton`** — ปุ่มไอคอนล้วนสี่เหลี่ยม **บังคับ `aria-label` เป็น required prop** (ผ่าน
+      `Omit<..., "aria-label"> & { "aria-label": string }` ไม่ใช่ optional) ตั้งใจบังคับงาน
+      accessibility ที่ทำด้วยมือไว้ทั่วแอพแล้ว (ดู "### 7.") ให้เป็นกติกาของ type ไปเลย ไม่ต้องหวังพึ่ง
+      ว่าคนเรียกจะจำได้เอง
+    - **`SegmentedControl<T extends string>`** — แทนที่แถบแท็บ (ภาษา/สไตล์การ์ด/โหมดวันที่) ที่ทั้ง 3
+      ไฟล์เคย copy โครง `.map()`+ปุ่ม active-state สีส้มซ้ำกันไว้ — `options` ประกาศเป็น
+      **`readonly SegmentedControlOption<T>[]`** (ไม่ใช่ mutable array) โดยตั้งใจ เพราะ caller ส่วนใหญ่
+      ประกาศ options เป็น `as const` อยู่แล้ว (ต้องการ narrow type ของ `useState`) — ถ้า prop เป็น
+      mutable array เฉย ๆ จะเจอ TS4104 "readonly ... cannot be assigned to the mutable type" ทันที
+      (เจอจริงตอน migrate — แก้ตรงนี้ทีเดียวแทนที่ต้องเลี่ยงที่ caller ทุกจุด)
+    - **ทั้งไฟล์ `"use client"`** เพราะการใช้งานจริงทุกจุดต้องมี `onClick` และทุก call site ที่มีอยู่ตอนนี้
+      เป็น client component อยู่แล้ว (ส่ง handler เข้าไปเป็นเคสปกติในสายเดียวกัน ไม่ใช่ข้าม server→client
+      boundary แบบที่ `QuickDownloadSheet`'s `buildHref` callback prop เคยพังมาก่อน — ดูประวัติ
+      `QuickDownloadSheet` ด้านบน)
+    - Migrate 3 ไฟล์ (`ShareActivityButton`, `QuickDownloadSheet`, `SummaryConfigurator`) เปลี่ยนปุ่ม
+      ดาวน์โหลด/แชร์, ปุ่มปิด X, แถบแท็บภาษา/สไตล์/โหมดวันที่ ทั้งหมดเป็น component ใหม่ — ไม่แตะ external
+      prop interface ของ `QuickDownloadSheet` เลย (caller ทั้ง 3 จุดที่เรียกมันยังเหมือนเดิมทุกอย่าง
+      เปลี่ยนแค่ implementation ข้างในไฟล์)
+    - ทดสอบจริงด้วยการ seed user + กิจกรรมเวทเทรนนิ่ง + อาหาร, มินต์ session, เปิดทั้ง 3 หน้าจริงผ่าน
+      Playwright: `SegmentedControl` สลับ active state ถูกต้องทุกจุด (ภาษา/สไตล์การ์ด/โหมดวันที่),
+      ปุ่มปิด X + กด Esc ปิด sheet ได้ทั้งคู่, จำนวน network request ไปที่ route ไม่เพิ่มจากการ refactor
+      (ยังคงกันกดซ้ำได้เหมือนเดิม), axe-core (`button-name`/`label`/`select-name`) ได้ 0 violation ทั้ง
+      3 หน้า — **เจอ false-positive ระหว่างเทส loading state**: สคริปต์เทสแรกใช้ locator ที่ key ด้วย
+      ข้อความปุ่ม ("ดาวน์โหลดรูปภาพ") แล้วเช็คตอนกำลังโหลด แต่ข้อความเปลี่ยนเป็น loading label
+      ("กำลังสร้างรูป...") ทันทีที่คลิก ทำให้ locator หาไม่เจอ element เดิมอีกต่อไปแล้วรายงานผลเพี้ยน
+      (`disabled: false` ทั้งที่จริงเป็น `true`) — แก้สคริปต์เทสให้จับ element handle ตัวเดิมไว้ก่อนคลิก
+      แทนการ query ซ้ำด้วยข้อความ ยืนยันจริง (ทั้งที่ `SummaryConfigurator` และ `ShareActivityButton`)
+      ว่าระหว่าง fetch ค้างจริง (เช็คด้วย `page.route()` delay 1.5s + นับ hit) ปุ่มโชว์ `disabled=""`
+      + สปินเนอร์ + ข้อความ "กำลังสร้างรูป..." ถูกต้องตามที่ออกแบบไว้ทุกประการ ไม่ใช่บั๊กจริง — `npx tsc
+      --noEmit`, `npm run build`, `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit — **wave ถัดไป
+      (ย้ายอีก ~32 ไฟล์ที่เหลือมาใช้ component ชุดนี้) ยังไม่เริ่ม** รอผู้ใช้สั่งต่อเป็นรอบ ๆ ตามหมวด
   - **`?bg=transparent` เหมือนการ์ดแชร์กิจกรรมเดี่ยว** — เพิ่มตามคำขอผู้ใช้ในรอบถัดมา (เดิมมีแค่การ์ด
     กิจกรรมเดี่ยวที่ทำได้) เลือกได้จากแถบ "พื้นหลัง" (ทึบ/โปร่งใส) ในหน้า configurator
     (`summary-configurator.tsx`, เก็บ state `transparent` แยกจาก `fields`, ต่อ query param

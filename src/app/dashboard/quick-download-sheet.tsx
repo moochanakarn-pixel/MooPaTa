@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button, IconButton, SegmentedControl } from "@/components/button";
 
 export type ShareLang = "th" | "en";
 
@@ -194,31 +195,24 @@ export function QuickDownloadSheet({
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-neutral-700" />
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-medium text-neutral-200">{sheetTitle}</h2>
-              <button
-                onClick={() => setOpen(false)}
-                aria-label={closeLabel}
-                className="-m-1 rounded-lg p-1 text-neutral-500 transition hover:bg-neutral-800 hover:text-neutral-300"
-              >
+              <IconButton onClick={() => setOpen(false)} aria-label={closeLabel}>
                 <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5">
                   <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
-              </button>
+              </IconButton>
             </div>
 
             <p className="mb-1.5 text-xs text-neutral-500">{languageLabel}</p>
-            <div className="mb-4 flex gap-2 rounded-xl bg-neutral-950 p-1">
-              {(["th", "en"] as const).map((value) => (
-                <button
-                  key={value}
-                  onClick={() => setLang(value)}
-                  className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                    lang === value ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
-                  }`}
-                >
-                  {value === "th" ? "ไทย" : "English"}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              size="sm"
+              className="mb-4"
+              value={lang}
+              onChange={setLang}
+              options={[
+                { value: "th", label: "ไทย" },
+                { value: "en", label: "English" },
+              ]}
+            />
 
             <label className="mb-4 flex items-center gap-2 text-xs text-neutral-400">
               <input
@@ -253,65 +247,45 @@ export function QuickDownloadSheet({
 
             <div className="flex gap-2">
               {canWebShare && (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  className="flex-1"
                   onClick={handleShare}
                   disabled={downloading || sharing}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:cursor-not-allowed disabled:opacity-60"
+                  loading={sharing}
+                  loadingLabel={generatingLabel}
+                  icon={
+                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                      <path d="M10 3v9M6.5 6.5 10 3l3.5 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M5 10v5.5A1.5 1.5 0 0 0 6.5 17h7a1.5 1.5 0 0 0 1.5-1.5V10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                    </svg>
+                  }
                 >
-                  {sharing ? (
-                    <>
-                      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 animate-spin">
-                        <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.7" strokeOpacity="0.3" />
-                        <path d="M17.5 10a7.5 7.5 0 0 0-7.5-7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                      </svg>
-                      {generatingLabel}
-                    </>
-                  ) : (
-                    <>
-                      <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                        <path d="M10 3v9M6.5 6.5 10 3l3.5 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M5 10v5.5A1.5 1.5 0 0 0 6.5 17h7a1.5 1.5 0 0 0 1.5-1.5V10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                      </svg>
-                      {shareLabel}
-                    </>
-                  )}
-                </button>
+                  {shareLabel}
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
+                variant={canWebShare ? "secondary" : "primary"}
+                className={canWebShare ? "flex-none" : "flex-1"}
                 onClick={handleDownload}
                 disabled={downloading || sharing}
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  canWebShare
-                    ? "flex-none border border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                    : "flex-1 bg-[#fc4c02] text-strava-ink hover:bg-[#e04402]"
-                }`}
+                loading={downloading}
+                loadingLabel={generatingLabel}
+                icon={
+                  <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                    <path
+                      d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M4 15.5v.5A1.5 1.5 0 0 0 5.5 17.5h9a1.5 1.5 0 0 0 1.5-1.5v-.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  </svg>
+                }
               >
-                {downloading ? (
-                  <>
-                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 animate-spin">
-                      <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.7" strokeOpacity="0.3" />
-                      <path d="M17.5 10a7.5 7.5 0 0 0-7.5-7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                    </svg>
-                    {generatingLabel}
-                  </>
-                ) : (
-                  <>
-                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                      <path
-                        d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path d="M4 15.5v.5A1.5 1.5 0 0 0 5.5 17.5h9a1.5 1.5 0 0 0 1.5-1.5v-.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                    </svg>
-                    {downloadLabel}
-                  </>
-                )}
-              </button>
+                {downloadLabel}
+              </Button>
             </div>
             {downloadFailed && <p className="mt-2 text-center text-xs text-red-400">{downloadFailedLabel}</p>}
           </div>
