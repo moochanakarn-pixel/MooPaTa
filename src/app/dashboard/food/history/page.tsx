@@ -16,7 +16,7 @@ export default async function FoodHistoryPage() {
         กลับไปบันทึกอาหาร
       </Link>
       <h1 className="mb-1 text-xl font-bold">ประวัติการกิน</h1>
-      <p className="mb-6 text-sm text-neutral-500">ค้นหาเมนูที่เคยบันทึกไว้ ย้อนหลังได้ทั้งหมด — กดกินซ้ำได้ทันทีถ้าเจอเมนูที่ต้องการ</p>
+      <p className="mb-8 text-sm text-neutral-500">ค้นหาเมนูที่เคยบันทึกไว้ ย้อนหลังได้ทั้งหมด — กดกินซ้ำได้ทันทีถ้าเจอเมนูที่ต้องการ</p>
       <FoodHistoryView />
     </main>
   );

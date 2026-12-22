@@ -8,6 +8,7 @@ import {
   activitySpeedValue,
   activityTypeLabel,
   formatDistanceKm,
+  formatDistanceParts,
   formatDuration,
   formatElevationM,
   type FormatLang,
@@ -178,7 +179,7 @@ export default async function RecordsPage() {
       ) : (
         <>
           <div className="mb-6 rounded-2xl border border-neutral-800/80 bg-neutral-900/40 p-5">
-            <div className="flex items-center gap-8">
+            <div className="grid grid-cols-3 gap-3">
               <div>
                 <p className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-2xl font-bold tabular-nums text-transparent">
                   {totalCount.toLocaleString(lang === "en" ? "en-US" : "th-TH")}
@@ -186,8 +187,13 @@ export default async function RecordsPage() {
                 <p className="text-xs text-neutral-500">{t("totalActivities")}</p>
               </div>
               <div>
-                <p className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-2xl font-bold tabular-nums text-transparent">
-                  {formatDistanceKm(totalDistanceM, unit, lang)}
+                <p className="flex items-baseline gap-1 whitespace-nowrap">
+                  <span className="bg-gradient-to-br from-orange-400 to-amber-400 bg-clip-text text-2xl font-bold tabular-nums text-transparent">
+                    {formatDistanceParts(totalDistanceM, unit, lang).value}
+                  </span>
+                  <span className="text-xs text-neutral-500">
+                    {formatDistanceParts(totalDistanceM, unit, lang).unitLabel}
+                  </span>
                 </p>
                 <p className="text-xs text-neutral-500">{t("totalDistance")}</p>
               </div>
