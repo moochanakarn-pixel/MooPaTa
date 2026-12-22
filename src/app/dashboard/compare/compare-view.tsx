@@ -143,14 +143,14 @@ export function CompareView({ activities, unit }: { activities: CompareActivity[
   return (
     <div>
       <div className="mb-6 grid grid-cols-2 gap-3">
-        <select value={aId} onChange={(e) => setAId(e.target.value)} className={SELECT_CLASS}>
+        <select value={aId} onChange={(e) => setAId(e.target.value)} aria-label={t("selectActivityAAriaLabel")} className={SELECT_CLASS}>
           {sorted.map((x) => (
             <option key={x.id} value={x.id}>
               {optionLabel(x, lang)}
             </option>
           ))}
         </select>
-        <select value={bId} onChange={(e) => setBId(e.target.value)} className={SELECT_CLASS}>
+        <select value={bId} onChange={(e) => setBId(e.target.value)} aria-label={t("selectActivityBAriaLabel")} className={SELECT_CLASS}>
           {sorted.map((x) => (
             <option key={x.id} value={x.id}>
               {optionLabel(x, lang)}

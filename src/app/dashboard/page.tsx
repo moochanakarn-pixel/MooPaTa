@@ -318,7 +318,7 @@ export default async function DashboardPage({
               className="h-11 w-11 rounded-full ring-2 ring-[#fc4c02]/40"
             />
           ) : (
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#fc4c02] to-[#ff8a3d] text-sm font-semibold text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#fc4c02] to-[#ff8a3d] text-sm font-semibold text-strava-ink">
               {(user?.name ?? "?").charAt(0)}
             </div>
           )}
@@ -399,7 +399,13 @@ export default async function DashboardPage({
           <Link
             key={item.href}
             href={item.href}
-            className="flex flex-none items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 text-sm font-medium text-neutral-300 transition hover:border-neutral-700 hover:bg-neutral-900 hover:text-white"
+            // Not `hover:text-white`: `neutral-900` is this theme's
+            // near-white shade (#fffdf8), so white text on hover was
+            // invisible — a dark-theme leftover (same class of bug as the
+            // privacy/terms headings). `neutral-100` is the theme's own
+            // "highest emphasis" dark shade, consistent with how the rest
+            // of the app signals hover emphasis on a light background.
+            className="flex flex-none items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 text-sm font-medium text-neutral-300 transition hover:border-neutral-700 hover:bg-neutral-900 hover:text-neutral-100"
           >
             <svg viewBox="0 0 20 20" fill="none" className={`h-4 w-4 ${item.color}`}>
               {item.icon}
@@ -481,7 +487,7 @@ export default async function DashboardPage({
             {stats._count._all === 0 ? (
               <>
                 {t("emptyState.noActivitiesYet")}{" "}
-                <Link href="/dashboard/log-activity" className="text-[#fc4c02] hover:underline">
+                <Link href="/dashboard/log-activity" className="text-orange-400 hover:underline">
                   {t("emptyState.logFirstActivity")}
                 </Link>
               </>

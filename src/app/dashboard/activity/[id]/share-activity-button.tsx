@@ -244,7 +244,7 @@ export function ShareActivityButton({
           setDownloadFailed(false);
           setOpen(true);
         }}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#e04402]"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
       >
         <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
           <path
@@ -286,7 +286,7 @@ export function ShareActivityButton({
                   key={o.value}
                   onClick={() => setLang(o.value)}
                   className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                    lang === o.value ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+                    lang === o.value ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
                   }`}
                 >
                   {o.label}
@@ -301,7 +301,7 @@ export function ShareActivityButton({
                   key={v}
                   onClick={() => setStyle(v)}
                   className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                    style === v ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+                    style === v ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
                   }`}
                 >
                   {STYLE_LABEL[v]}
@@ -358,7 +358,7 @@ export function ShareActivityButton({
                   type="button"
                   onClick={handleShare}
                   disabled={downloading || sharing}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {sharing ? (
                     <>
@@ -397,7 +397,7 @@ export function ShareActivityButton({
                 className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   canWebShare
                     ? "flex-none border border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                    : "flex-1 bg-[#fc4c02] text-white hover:bg-[#e04402]"
+                    : "flex-1 bg-[#fc4c02] text-strava-ink hover:bg-[#e04402]"
                 }`}
               >
                 {downloading ? (

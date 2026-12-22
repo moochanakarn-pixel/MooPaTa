@@ -89,6 +89,8 @@
       "days": "days"
     },
     "activityFilters": {
+      "filterByTypeAriaLabel": "Filter by activity type",
+      "filterByRangeAriaLabel": "Filter by time range",
       "allTypes": "All types",
       "range": {
         "all": "All time",
@@ -169,7 +171,15 @@
       "toCompare": "to compare against a target"
     },
     "dateStrip": {
-      "weekdayLabels": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+      "weekdayLabels": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa",
+        "Su"
+      ],
       "prevWeek": "Previous week",
       "nextWeek": "Next week",
       "pickDate": "Pick a date",
@@ -282,11 +292,26 @@
   "landing": {
     "tagline": "Track your activity, food, water, and weight in one place — all in one app",
     "features": {
-      "logActivity": { "title": "Log activity yourself", "desc": "Type in distance, time, heart rate, lifts yourself — no external app needed" },
-      "records": { "title": "Stats and records", "desc": "PRs across every sport, plus a daily streak" },
-      "chartsHeatmap": { "title": "Charts and heatmap", "desc": "See your consistency going back years" },
-      "diary": { "title": "Log food, water, weight", "desc": "Automatically calculates the calories and macros you should get" },
-      "shareCard": { "title": "Share a nice-looking card", "desc": "A summary of your activity or nutrition, ready to post" }
+      "logActivity": {
+        "title": "Log activity yourself",
+        "desc": "Type in distance, time, heart rate, lifts yourself — no external app needed"
+      },
+      "records": {
+        "title": "Stats and records",
+        "desc": "PRs across every sport, plus a daily streak"
+      },
+      "chartsHeatmap": {
+        "title": "Charts and heatmap",
+        "desc": "See your consistency going back years"
+      },
+      "diary": {
+        "title": "Log food, water, weight",
+        "desc": "Automatically calculates the calories and macros you should get"
+      },
+      "shareCard": {
+        "title": "Share a nice-looking card",
+        "desc": "A summary of your activity or nutrition, ready to post"
+      }
     },
     "connectError": "Connection failed ({error}) — try again",
     "signInGoogle": "Sign in with Google",
@@ -319,7 +344,15 @@
       "remaining": "{amount} kcal left"
     },
     "loggingStreakCard": {
-      "weekdayLabels": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+      "weekdayLabels": [
+        "Mo",
+        "Tu",
+        "We",
+        "Th",
+        "Fr",
+        "Sa",
+        "Su"
+      ],
       "title": "Logging streak",
       "currentFoodStreakLabel": "Food logging streak",
       "days": "days",
@@ -413,6 +446,7 @@
       "title": "Progress photos",
       "subtitle": "Take front/side/back photos to track changes over time — private, only you can see them",
       "uploading": "Uploading...",
+      "uploadAriaLabel": "Upload {angle} photo",
       "dateAndCount": "{date} · {count} photos",
       "noPhotoYet": "No photo yet",
       "takePhotoWithGuide": "Take photo with guide",
@@ -510,6 +544,9 @@
       "mile": "mi",
       "perMonth": "{unit} / month",
       "placeholder": "Amount",
+      "goalValueAriaLabel": "Distance goal for {type}",
+      "newGoalTypeAriaLabel": "Activity type for new goal",
+      "newGoalValueAriaLabel": "New goal amount",
       "saving": "Saving...",
       "save": "Save",
       "remove": "Remove",
@@ -560,6 +597,7 @@
       "removeFailed": "Couldn't remove the photo — try again",
       "uploading": "Uploading",
       "removePhoto": "Remove photo",
+      "uploadPhoto": "Upload profile photo",
       "displayName": "Display name",
       "namePlaceholder": "Your name",
       "save": "Save"
@@ -751,6 +789,8 @@
   },
   "compare": {
     "title": "Compare activities",
+    "selectActivityAAriaLabel": "Select first activity",
+    "selectActivityBAriaLabel": "Select second activity",
     "needTwoActivities": "You need at least 2 activities to compare",
     "selectBoth": "Select both activities to compare",
     "selectDifferent": "Select two different activities to compare",
@@ -785,7 +825,6 @@
     "editBackLink": "Back to activity",
     "editTitle": "Edit activity",
     "editSubtitle": "Edit this activity's details, including each exercise.",
-
     "modeManual": "Manual entry",
     "modeImport": "Import from AI",
     "importStep1": "1. Copy this prompt and paste it to an AI (Claude, ChatGPT), attaching a screenshot of the activity summary from your watch/band app.",
@@ -795,7 +834,6 @@
     "copyFailed": "Couldn't copy — try long-pressing the text below to copy it yourself instead.",
     "applyImport": "Parse data",
     "importNoData": "Couldn't read anything from that — try pasting again, or check it matches the example format.",
-
     "typeRun": "Run",
     "typeRide": "Ride",
     "typeWalk": "Walk",
@@ -804,11 +842,9 @@
     "typeFootball": "Football",
     "typeBadminton": "Badminton",
     "typeWorkout": "General workout",
-
     "intensityLow": "Light",
     "intensityModerate": "Moderate",
     "intensityHigh": "High",
-
     "labelType": "Activity type",
     "labelName": "Activity name (optional)",
     "namePlaceholder": "e.g. Football with friends",
@@ -824,6 +860,7 @@
     "labelCadence": "Avg cadence (spm/rpm)",
     "cadencePlaceholder": "spm for run/walk, rpm for cycling",
     "labelBestPace": "Best pace (per {unit})",
+    "labelBestPaceSeconds": "Best pace (seconds)",
     "unitKm": "km",
     "unit100m": "100 m",
     "compactSetWithWeight": "{reps}×{weight}kg",
@@ -836,14 +873,17 @@
     "rpeGuideTitle": "What does each level mean?",
     "labelNotes": "Notes (optional)",
     "notesPlaceholder": "Anything else from your watch app with no dedicated field — e.g. Training Effect, VO2max, heart rate zones, muscles worked",
-
     "exercisesHint": "Exercises (optional) — for weight training/calisthenics, add each exercise with its sets/reps/weight",
     "exerciseNotesPlaceholder": "Note for this exercise (optional) — e.g. increase weight next time, too heavy today, adjust form",
+    "exerciseNotesAriaLabel": "Notes for {name}",
     "setRpeGuideTitle": "What does each set's RPE mean?",
     "repeatDayTitle": "Repeat from a previous day — pick one",
     "repeatDayLabel": "{date} — {count} exercises",
     "useThis": "Use this",
     "exerciseNamePlaceholder": "Exercise name, e.g. Shoulder press",
+    "repsSetAriaLabel": "Reps, set {set}",
+    "weightSetAriaLabel": "Weight, set {set}",
+    "rpeSetAriaLabel": "RPE, set {set}",
     "removeExercise": "Remove this exercise",
     "previousLabel": "Last time ({date}): {sets}",
     "colSet": "Set",
@@ -855,11 +895,9 @@
     "removeSet": "Remove this set",
     "addSet": "+ Add set",
     "addExercise": "Add exercise",
-
     "saving": "Saving...",
     "saveEdit": "Save changes",
     "saveNew": "Save activity",
-
     "errorDuration": "Enter a valid duration first",
     "errorRpe": "Exertion level (RPE) must be a whole number or half-step (e.g. 7, 7.5) between 1-10",
     "errorPace": "Enter a valid best pace (minutes/seconds as non-negative numbers, seconds under 60)",
@@ -869,7 +907,6 @@
     "errorExerciseWeight": "\"{name}\" has a weight that isn't a valid non-negative number in some set",
     "errorOptionalNumber": "Enter a valid {field} (a non-negative number)",
     "errorSaveFailed": "Save failed — please try again",
-
     "celebrationHeading": "Nice work!",
     "celebrationContinue": "Continue",
     "celebrationDistance": "Lifetime distance just hit {value}!",
@@ -877,26 +914,89 @@
     "celebrationStreak": "New logging-streak record — {days} days in a row!",
     "celebrationLift": "Lifetime weight lifted just hit {value} kg!",
     "celebrationPr": "New PR: {name} {weight} kg!",
-
     "rpeCardioLevels": [
-      { "level": "10", "label": "Maximal", "desc": "Feels like you can't breathe, can't speak at all" },
-      { "level": "9", "label": "Nearly maximal", "desc": "Can only say 2-3 words, breathing very hard" },
-      { "level": "8", "label": "Very hard", "desc": "Can barely speak, breathing hard and labored" },
-      { "level": "7", "label": "Hard", "desc": "Can only manage short sentences, one at a time" },
-      { "level": "6", "label": "Challenging", "desc": "Noticeably out of breath, long sentences are hard" },
-      { "level": "5", "label": "Vigorous", "desc": "Breathing quickens, can still talk if you push a bit" },
-      { "level": "4", "label": "Somewhat hard", "desc": "Breathing harder but controlled, talking takes effort" },
-      { "level": "3", "label": "Moderate", "desc": "Could keep this pace for an hour, chat/read comfortably" },
-      { "level": "2", "label": "Light", "desc": "Barely different from resting, easy to talk" },
-      { "level": "1", "label": "Very light", "desc": "Barely feels like effort, like resting" }
+      {
+        "level": "10",
+        "label": "Maximal",
+        "desc": "Feels like you can't breathe, can't speak at all"
+      },
+      {
+        "level": "9",
+        "label": "Nearly maximal",
+        "desc": "Can only say 2-3 words, breathing very hard"
+      },
+      {
+        "level": "8",
+        "label": "Very hard",
+        "desc": "Can barely speak, breathing hard and labored"
+      },
+      {
+        "level": "7",
+        "label": "Hard",
+        "desc": "Can only manage short sentences, one at a time"
+      },
+      {
+        "level": "6",
+        "label": "Challenging",
+        "desc": "Noticeably out of breath, long sentences are hard"
+      },
+      {
+        "level": "5",
+        "label": "Vigorous",
+        "desc": "Breathing quickens, can still talk if you push a bit"
+      },
+      {
+        "level": "4",
+        "label": "Somewhat hard",
+        "desc": "Breathing harder but controlled, talking takes effort"
+      },
+      {
+        "level": "3",
+        "label": "Moderate",
+        "desc": "Could keep this pace for an hour, chat/read comfortably"
+      },
+      {
+        "level": "2",
+        "label": "Light",
+        "desc": "Barely different from resting, easy to talk"
+      },
+      {
+        "level": "1",
+        "label": "Very light",
+        "desc": "Barely feels like effort, like resting"
+      }
     ],
     "rpeLiftLevels": [
-      { "level": "10", "label": "Failure", "desc": "Pushed to the max, not even one more rep left" },
-      { "level": "9", "label": "Nearly maximal", "desc": "About 1 rep left in the tank" },
-      { "level": "8", "label": "Hard", "desc": "About 2 reps left in the tank" },
-      { "level": "7", "label": "Somewhat hard", "desc": "About 3 reps left in the tank" },
-      { "level": "5-6", "label": "Moderate", "desc": "4-6 reps left in the tank" },
-      { "level": "1-4", "label": "Light", "desc": "Plenty left, e.g. a warm-up set" }
+      {
+        "level": "10",
+        "label": "Failure",
+        "desc": "Pushed to the max, not even one more rep left"
+      },
+      {
+        "level": "9",
+        "label": "Nearly maximal",
+        "desc": "About 1 rep left in the tank"
+      },
+      {
+        "level": "8",
+        "label": "Hard",
+        "desc": "About 2 reps left in the tank"
+      },
+      {
+        "level": "7",
+        "label": "Somewhat hard",
+        "desc": "About 3 reps left in the tank"
+      },
+      {
+        "level": "5-6",
+        "label": "Moderate",
+        "desc": "4-6 reps left in the tank"
+      },
+      {
+        "level": "1-4",
+        "label": "Light",
+        "desc": "Plenty left, e.g. a warm-up set"
+      }
     ]
   },
   "portionGuide": {
@@ -911,10 +1011,26 @@
         "handPart": "Your palm (not fingers), 1-2 cm thick",
         "instruction": "Use your palm to estimate protein",
         "examples": [
-          { "food": "Chicken, pork, or meat (cooked)", "grams": "100 g", "range": "~75-110 g" },
-          { "food": "Fish (cooked)", "grams": "120 g", "range": "~100-150 g" },
-          { "food": "Firm tofu", "grams": "100 g", "range": "~90-120 g" },
-          { "food": "Eggs", "grams": "2 eggs", "range": "~100-120 g" }
+          {
+            "food": "Chicken, pork, or meat (cooked)",
+            "grams": "100 g",
+            "range": "~75-110 g"
+          },
+          {
+            "food": "Fish (cooked)",
+            "grams": "120 g",
+            "range": "~100-150 g"
+          },
+          {
+            "food": "Firm tofu",
+            "grams": "100 g",
+            "range": "~90-120 g"
+          },
+          {
+            "food": "Eggs",
+            "grams": "2 eggs",
+            "range": "~100-120 g"
+          }
         ]
       },
       {
@@ -923,10 +1039,26 @@
         "handPart": "1 of your fists",
         "instruction": "Use your fist to estimate carbs",
         "examples": [
-          { "food": "Cooked rice", "grams": "150 g", "range": "~120-180 g" },
-          { "food": "Noodles/pasta (cooked)", "grams": "140 g", "range": "~110-170 g" },
-          { "food": "Potato/taro (cooked)", "grams": "130 g", "range": "~100-160 g" },
-          { "food": "Bread", "grams": "2 slices", "range": "~60-80 g" }
+          {
+            "food": "Cooked rice",
+            "grams": "150 g",
+            "range": "~120-180 g"
+          },
+          {
+            "food": "Noodles/pasta (cooked)",
+            "grams": "140 g",
+            "range": "~110-170 g"
+          },
+          {
+            "food": "Potato/taro (cooked)",
+            "grams": "130 g",
+            "range": "~100-160 g"
+          },
+          {
+            "food": "Bread",
+            "grams": "2 slices",
+            "range": "~60-80 g"
+          }
         ]
       },
       {
@@ -935,10 +1067,26 @@
         "handPart": "1 of your thumbs",
         "instruction": "Use your thumb to estimate fat",
         "examples": [
-          { "food": "Oil/butter", "grams": "15 g", "range": "~10-20 g" },
-          { "food": "Nuts/seeds", "grams": "20 g", "range": "~15-30 g" },
-          { "food": "Avocado", "grams": "50 g", "range": "~40-70 g" },
-          { "food": "Cheese", "grams": "30 g", "range": "~20-40 g" }
+          {
+            "food": "Oil/butter",
+            "grams": "15 g",
+            "range": "~10-20 g"
+          },
+          {
+            "food": "Nuts/seeds",
+            "grams": "20 g",
+            "range": "~15-30 g"
+          },
+          {
+            "food": "Avocado",
+            "grams": "50 g",
+            "range": "~40-70 g"
+          },
+          {
+            "food": "Cheese",
+            "grams": "30 g",
+            "range": "~20-40 g"
+          }
         ]
       },
       {
@@ -947,9 +1095,21 @@
         "handPart": "1 of your fists",
         "instruction": "Use your fist to estimate vegetables",
         "examples": [
-          { "food": "Fresh leafy greens", "grams": "50 g", "range": "~40-70 g" },
-          { "food": "Dense vegetables (pumpkin, carrot)", "grams": "90 g", "range": "~80-100 g" },
-          { "food": "Cooked vegetables (stir-fried/boiled)", "grams": "80 g", "range": "~60-100 g" }
+          {
+            "food": "Fresh leafy greens",
+            "grams": "50 g",
+            "range": "~40-70 g"
+          },
+          {
+            "food": "Dense vegetables (pumpkin, carrot)",
+            "grams": "90 g",
+            "range": "~80-100 g"
+          },
+          {
+            "food": "Cooked vegetables (stir-fried/boiled)",
+            "grams": "80 g",
+            "range": "~60-100 g"
+          }
         ]
       }
     ]
@@ -959,7 +1119,6 @@
     "title": "Where these numbers come from",
     "subtitle": "A short explanation behind every number on the nutrition page — nothing mysterious, just standard formulas widely used, not an AI guess.",
     "footer": "All numbers are estimates from standard formulas, not medical advice — if you have a specific health condition, consult a doctor or dietitian.",
-
     "bmrTitle": "BMR (energy burned at rest)",
     "bmrP1": "BMR is the energy your body burns even without moving at all (breathing, pumping blood, etc). Calculated with the Mifflin-St Jeor formula, which current nutrition guidelines consider the most accurate for most people (more accurate than the older Harris-Benedict formula).",
     "bmrFormulaMale": "Men: BMR = 10×weight(kg) + 6.25×height(cm) − 5×age + 5",
@@ -968,7 +1127,6 @@
     "bmrFormulaLbm": "Lean Body Mass (LBM) = weight from scan(kg) × (1 − body fat% from scan ÷ 100)",
     "bmrFormulaKatch": "BMR (Katch-McArdle) = 370 + 21.6 × LBM(kg)",
     "bmrP3": "Only uses the most recent scan that has a body fat% value — if you haven't logged a scan yet, or logged one without body fat%, the Mifflin-St Jeor formula above is used as usual instead.",
-
     "tdeeTitle": "TDEE (actual daily energy use)",
     "tdeeP1": "BMR multiplied by a factor based on your everyday activity level — activities logged in the app aren't counted again on top of this, since the multiplier already covers your overall lifestyle.",
     "tdeeList": [
@@ -978,12 +1136,10 @@
       "Heavy exercise (6-7 days/week): ×1.725",
       "Very heavy/physical job: ×1.9"
     ],
-
     "goalTitle": "Calorie target (lose/maintain/gain weight)",
     "goalP1": "1 kg of body fat ≈ 7,700 kcal — this is the standard figure used to calculate how much of a daily surplus/deficit you need to change weight at your chosen rate.",
     "goalFormula": "Daily difference = (rate kg/week × 7,700) ÷ 7",
     "goalP2": "Calorie target = TDEE ± this difference (add if gaining, subtract if losing), and it will never recommend below 1,200 kcal/day no matter how aggressive a loss rate you set — that's a minimum safety floor, not an amount actually recommended to eat. If you need to eat less than that, it should be under a doctor's supervision.",
-
     "macroTitle": "Macros (protein/carbs/fat)",
     "macroList": [
       "Protein (no InBody scan): 1.8 grams per kg of body weight (mid-range of the 1.6-2.2 g/kg recommended for people who exercise regularly)",
@@ -992,11 +1148,9 @@
       "Carbs: whatever's left after protein and fat"
     ],
     "macroExample": "Example: 70.1 kg body weight, 19.3% body fat → LBM ≈ 56.6 kg → protein target ≈ 56.6 × 2.4 ≈ 136 g/day (higher than a bodyweight-only calculation, since it's now known exactly how much of that weight is muscle/organs that actually need protein)",
-
     "waterTitle": "Water",
     "waterFormula": "Base = body weight(kg) × 33 mL",
     "waterP1": "This is the midpoint of the commonly used 30-35 mL/kg range.",
-
     "activityTitle": "Why today's activity increases your targets",
     "activityP1": "A day with an activity logged automatically bumps up your targets, counted in 30-minute blocks:",
     "activityList": [
@@ -1005,7 +1159,6 @@
       "Protein: +5 g per 30 min (up to +30 g/day)"
     ],
     "activityP2": "Water is based on total duration alone. Carbs and protein get an extra multiplier based on the calories you logged per activity (lighter than average ×0.75, harder than average up to ×1.5). Activities with no calories logged, or shorter than 5 minutes, aren't adjusted (×1, same as the base formula).",
-
     "weightTitle": "What the weight trend chart is for",
     "weightP1": "Logging your weight on the nutrition page automatically updates your profile's weight, so BMR/TDEE always calculate from your latest weight without having to go back and edit it on the settings page each time."
   },

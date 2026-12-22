@@ -228,7 +228,13 @@ function NavTab({ tab, active }: { tab: TabDef & { label: string }; active: bool
     <Link
       href={tab.href}
       className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] transition ${
-        active ? "text-[#fc4c02]" : "text-neutral-500 hover:text-neutral-300"
+        // Not `text-[#fc4c02]` directly: that only clears 2.97:1 against
+        // this bar's cream background (worse than the white-on-orange case
+        // elsewhere, since here orange IS the text, sitting on a light
+        // page rather than a dark fill). `orange-400` is this app's
+        // already-darkened "accent text on the cream page" shade (see
+        // tailwind.config.ts) and clears 4.65:1 here.
+        active ? "text-orange-400" : "text-neutral-500 hover:text-neutral-300"
       }`}
     >
       <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5">

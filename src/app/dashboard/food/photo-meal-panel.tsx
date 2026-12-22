@@ -281,7 +281,7 @@ export function PhotoMealPanel({
             <button
               onClick={saveAll}
               disabled={saving || rows.length === 0}
-              className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+              className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
             >
               {saving ? "กำลังบันทึก..." : "บันทึกทั้งหมด"}
             </button>

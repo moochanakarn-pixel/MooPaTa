@@ -566,7 +566,7 @@ export function FoodLogView({
         <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setShowAdd(true)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#e04402]"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
           >
             <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
               <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -626,7 +626,7 @@ export function FoodLogView({
                       onClick={() => setCustomMode("grams")}
                       disabled={customMacrosStarted}
                       className={`px-2.5 py-1.5 transition disabled:opacity-50 ${
-                        customUnitMode === "grams" ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:bg-neutral-800"
+                        customUnitMode === "grams" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:bg-neutral-800"
                       }`}
                     >
                       {t("grams")}
@@ -636,7 +636,7 @@ export function FoodLogView({
                       onClick={() => setCustomMode("unit")}
                       disabled={customMacrosStarted}
                       className={`border-l border-neutral-700 px-2.5 py-1.5 transition disabled:opacity-50 ${
-                        customUnitMode === "unit" ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:bg-neutral-800"
+                        customUnitMode === "unit" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:bg-neutral-800"
                       }`}
                     >
                       {t("unitOrServing")}
@@ -757,7 +757,7 @@ export function FoodLogView({
                 <button
                   onClick={submitPending}
                   disabled={saving || (pending.kind === "custom" && !customName.trim())}
-                  className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+                  className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
                 >
                   {saving ? t("saving") : t("save")}
                 </button>
@@ -912,7 +912,7 @@ export function FoodLogView({
                   )}
                   <button
                     onClick={startCustom}
-                    className="flex w-full items-center gap-1.5 rounded-lg px-2 py-2 text-left text-sm text-[#fc4c02] hover:bg-neutral-800/50"
+                    className="flex w-full items-center gap-1.5 rounded-lg px-2 py-2 text-left text-sm text-orange-400 hover:bg-neutral-800/50"
                   >
                     <svg viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
                       <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -984,7 +984,7 @@ export function FoodLogView({
                   <button
                     onClick={() => saveEdit(l.id)}
                     disabled={editSaving}
-                    className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+                    className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-xs font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
                   >
                     {editSaving ? t("saving") : t("save")}
                   </button>

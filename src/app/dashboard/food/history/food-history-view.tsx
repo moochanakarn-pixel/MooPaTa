@@ -75,7 +75,7 @@ export function FoodHistoryView() {
         />
         <button
           type="submit"
-          className="flex flex-none items-center justify-center rounded-lg bg-[#fc4c02] px-4 py-1.5 text-sm font-medium text-white transition hover:bg-[#e04402]"
+          className="flex flex-none items-center justify-center rounded-lg bg-[#fc4c02] px-4 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
         >
           ค้นหา
         </button>

@@ -8,12 +8,21 @@ export default function PrivacyPage() {
       <Link href="/" className="mb-8 inline-block text-sm text-neutral-500 hover:text-neutral-300">
         ← กลับหน้าแรก
       </Link>
-      <h1 className="mb-2 text-2xl font-bold text-white">นโยบายความเป็นส่วนตัว</h1>
+      {/* No explicit text color below (`text-white` was a dark-theme
+          leftover never ported when the app flipped to this light cream
+          theme — body sets `text-neutral-100`, near-white body's base
+          class, which rendered unreadably light-on-light here; found by
+          grep while fixing the brand-orange contrast, not by the earlier
+          axe-core crawl, since that only covered authenticated dashboard
+          pages, not these static ones) — headings elsewhere in the app
+          (e.g. achievements/page.tsx's <h1>) rely on the same inherited
+          body text color instead of overriding it. */}
+      <h1 className="mb-2 text-2xl font-bold">นโยบายความเป็นส่วนตัว</h1>
       <p className="mb-8 text-sm text-neutral-500">ปรับปรุงล่าสุด: 2026</p>
 
       <div className="space-y-6 text-sm leading-relaxed">
         <section>
-          <h2 className="mb-2 font-semibold text-white">ข้อมูลที่เก็บ</h2>
+          <h2 className="mb-2 font-semibold">ข้อมูลที่เก็บ</h2>
           <p>เมื่อสมัครใช้งาน MooPaTa เราจะเก็บข้อมูลต่อไปนี้:</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-neutral-400">
             <li>
@@ -31,7 +40,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="mb-2 font-semibold text-white">การใช้ข้อมูล</h2>
+          <h2 className="mb-2 font-semibold">การใช้ข้อมูล</h2>
           <p className="text-neutral-400">
             ข้อมูลถูกใช้เพื่อแสดงผล dashboard, สถิติ และรายละเอียด activity ของคุณเองภายในแอพเท่านั้น
             เราไม่ขาย ไม่แชร์ หรือใช้ข้อมูลของคุณเพื่อโฆษณา และไม่ส่งต่อให้บุคคลที่สามใดๆ
@@ -40,7 +49,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="mb-2 font-semibold text-white">การเก็บรักษาและความปลอดภัย</h2>
+          <h2 className="mb-2 font-semibold">การเก็บรักษาและความปลอดภัย</h2>
           <p className="text-neutral-400">
             ข้อมูลถูกเก็บในฐานข้อมูลของผู้ดูแลระบบแอพนี้จนกว่าคุณจะลบบัญชี Token/รหัสผ่านทุกตัวเข้ารหัสไว้ที่ฐานข้อมูล
             แต่โปรดทราบว่านี่คือโปรเจกต์ส่วนบุคคล ไม่ได้ผ่านการตรวจสอบความปลอดภัยระดับองค์กร
@@ -48,10 +57,10 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="mb-2 font-semibold text-white">สิทธิ์ของคุณ</h2>
+          <h2 className="mb-2 font-semibold">สิทธิ์ของคุณ</h2>
           <p className="text-neutral-400">
             คุณสามารถลบบัญชีพร้อมข้อมูลทั้งหมดได้ทุกเมื่อจากหน้า{" "}
-            <Link href="/dashboard/settings" className="text-[#fc4c02] hover:underline">
+            <Link href="/dashboard/settings" className="text-orange-400 hover:underline">
               ตั้งค่า
             </Link>{" "}
             การลบบัญชีจะลบข้อมูล activity ทั้งหมดถาวรและกู้คืนไม่ได้

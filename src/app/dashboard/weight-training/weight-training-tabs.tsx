@@ -83,7 +83,7 @@ export function WeightTrainingTabs({ sessions, prItems }: { sessions: SessionSum
               key={key}
               onClick={() => setTab(key)}
               className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                tab === key ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+                tab === key ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
               }`}
             >
               {key === "sessions" ? t("recentSessionsTitle") : t("exercisePrTitle")}

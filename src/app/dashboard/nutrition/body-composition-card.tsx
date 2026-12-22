@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -64,6 +64,10 @@ export function BodyCompositionCard({
   autoOpen?: boolean;
 }) {
   const t = useTranslations("nutrition.bodyCompositionCard");
+  // See nutrition-profile-form.tsx's identical comment — unique ids for
+  // the 5 `<label htmlFor>`/input pairs below (found missing by an
+  // axe-core "label" rule re-check).
+  const uid = useId();
   const locale = useLocale();
   const dateLocale = locale === "en" ? "en-US" : "th-TH";
   const kgUnit = locale === "en" ? "kg" : "กก.";
@@ -310,8 +314,9 @@ export function BodyCompositionCard({
             <>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-[10px] text-neutral-500">{t("weightKgRequired")}</label>
+                  <label className="mb-1 block text-[10px] text-neutral-500" htmlFor={`${uid}-weight`}>{t("weightKgRequired")}</label>
                   <input
+                    id={`${uid}-weight`}
                     type="number"
                     min="1"
                     step="0.1"
@@ -321,8 +326,9 @@ export function BodyCompositionCard({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] text-neutral-500">{t("bodyFatPercentOptional")}</label>
+                  <label className="mb-1 block text-[10px] text-neutral-500" htmlFor={`${uid}-body-fat`}>{t("bodyFatPercentOptional")}</label>
                   <input
+                    id={`${uid}-body-fat`}
                     type="number"
                     min="0"
                     step="0.1"
@@ -332,8 +338,9 @@ export function BodyCompositionCard({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] text-neutral-500">{t("skeletalMuscleMass")}</label>
+                  <label className="mb-1 block text-[10px] text-neutral-500" htmlFor={`${uid}-skeletal-muscle`}>{t("skeletalMuscleMass")}</label>
                   <input
+                    id={`${uid}-skeletal-muscle`}
                     type="number"
                     min="0"
                     step="0.1"
@@ -343,8 +350,9 @@ export function BodyCompositionCard({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] text-neutral-500">{t("visceralFatLevel")}</label>
+                  <label className="mb-1 block text-[10px] text-neutral-500" htmlFor={`${uid}-visceral-fat`}>{t("visceralFatLevel")}</label>
                   <input
+                    id={`${uid}-visceral-fat`}
                     type="number"
                     min="0"
                     value={visceralFatLevel}
@@ -354,8 +362,9 @@ export function BodyCompositionCard({
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-[10px] text-neutral-500">{t("inbodyReportedBmr")}</label>
+                <label className="mb-1 block text-[10px] text-neutral-500" htmlFor={`${uid}-bmr`}>{t("inbodyReportedBmr")}</label>
                 <input
+                  id={`${uid}-bmr`}
                   type="number"
                   min="0"
                   value={inbodyReportedBmr}

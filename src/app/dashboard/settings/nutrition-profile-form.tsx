@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ActivityLevel, type NutritionGoal, type NutritionSex } from "@/lib/nutrition";
@@ -40,6 +40,15 @@ const LABEL_CLASS = "mb-1 block text-xs text-neutral-500";
 export function NutritionProfileForm({ initial }: { initial: NutritionProfileInitial }) {
   const t = useTranslations("settings.nutritionProfileForm");
   const router = useRouter();
+  // `useId()` (same pattern already used for SVG gradient ids elsewhere in
+  // the app — see e.g. trend-chart.tsx) keeps every `<label htmlFor>`/
+  // `id` pair unique even with several forms with similarly-named fields
+  // on the same settings page at once. Plain `<label>` text with no
+  // `htmlFor` association (the previous state of every field here) reads
+  // as a WCAG "label" violation — screen readers have no programmatic
+  // link from the visible label text to its input/select, found by a
+  // scoped axe-core re-check for this rule specifically.
+  const uid = useId();
   const [weightKg, setWeightKg] = useState(initial.weightKg?.toString() ?? "");
   const [heightCm, setHeightCm] = useState(initial.heightCm?.toString() ?? "");
   const [age, setAge] = useState(initial.age?.toString() ?? "");
@@ -82,20 +91,20 @@ export function NutritionProfileForm({ initial }: { initial: NutritionProfileIni
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={LABEL_CLASS}>{t("weightKg")}</label>
-          <input type="number" min="1" step="0.1" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className={INPUT_CLASS} />
+          <label className={LABEL_CLASS} htmlFor={`${uid}-weight`}>{t("weightKg")}</label>
+          <input id={`${uid}-weight`} type="number" min="1" step="0.1" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className={INPUT_CLASS} />
         </div>
         <div>
-          <label className={LABEL_CLASS}>{t("heightCm")}</label>
-          <input type="number" min="1" step="0.1" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className={INPUT_CLASS} />
+          <label className={LABEL_CLASS} htmlFor={`${uid}-height`}>{t("heightCm")}</label>
+          <input id={`${uid}-height`} type="number" min="1" step="0.1" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className={INPUT_CLASS} />
         </div>
         <div>
-          <label className={LABEL_CLASS}>{t("age")}</label>
-          <input type="number" min="1" value={age} onChange={(e) => setAge(e.target.value)} className={INPUT_CLASS} />
+          <label className={LABEL_CLASS} htmlFor={`${uid}-age`}>{t("age")}</label>
+          <input id={`${uid}-age`} type="number" min="1" value={age} onChange={(e) => setAge(e.target.value)} className={INPUT_CLASS} />
         </div>
         <div>
-          <label className={LABEL_CLASS}>{t("sex")}</label>
-          <select value={sex} onChange={(e) => setSex(e.target.value as NutritionSex)} className={INPUT_CLASS}>
+          <label className={LABEL_CLASS} htmlFor={`${uid}-sex`}>{t("sex")}</label>
+          <select id={`${uid}-sex`} value={sex} onChange={(e) => setSex(e.target.value as NutritionSex)} className={INPUT_CLASS}>
             <option value="">{t("select")}</option>
             <option value="MALE">{t("male")}</option>
             <option value="FEMALE">{t("female")}</option>
@@ -104,8 +113,13 @@ export function NutritionProfileForm({ initial }: { initial: NutritionProfileIni
       </div>
 
       <div>
-        <label className={LABEL_CLASS}>{t("activityLevel")}</label>
-        <select value={activityLevel} onChange={(e) => setActivityLevel(e.target.value as ActivityLevel)} className={INPUT_CLASS}>
+        <label className={LABEL_CLASS} htmlFor={`${uid}-activity-level`}>{t("activityLevel")}</label>
+        <select
+          id={`${uid}-activity-level`}
+          value={activityLevel}
+          onChange={(e) => setActivityLevel(e.target.value as ActivityLevel)}
+          className={INPUT_CLASS}
+        >
           <option value="">{t("select")}</option>
           {ACTIVITY_LEVELS.map((level) => (
             <option key={level} value={level}>
@@ -117,8 +131,8 @@ export function NutritionProfileForm({ initial }: { initial: NutritionProfileIni
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={LABEL_CLASS}>{t("goal")}</label>
-          <select value={goal} onChange={(e) => setGoal(e.target.value as NutritionGoal)} className={INPUT_CLASS}>
+          <label className={LABEL_CLASS} htmlFor={`${uid}-goal`}>{t("goal")}</label>
+          <select id={`${uid}-goal`} value={goal} onChange={(e) => setGoal(e.target.value as NutritionGoal)} className={INPUT_CLASS}>
             {GOALS.map((g) => (
               <option key={g} value={g}>
                 {t(GOAL_KEY[g])}
@@ -128,8 +142,9 @@ export function NutritionProfileForm({ initial }: { initial: NutritionProfileIni
         </div>
         {goal !== "MAINTAIN" && (
           <div>
-            <label className={LABEL_CLASS}>{t("goalRate")}</label>
+            <label className={LABEL_CLASS} htmlFor={`${uid}-goal-rate`}>{t("goalRate")}</label>
             <input
+              id={`${uid}-goal-rate`}
               type="number"
               min="0.1"
               max="1.5"
@@ -147,7 +162,7 @@ export function NutritionProfileForm({ initial }: { initial: NutritionProfileIni
       <button
         onClick={save}
         disabled={saving}
-        className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+        className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
       >
         {saving ? t("saving") : t("saveProfile")}
       </button>

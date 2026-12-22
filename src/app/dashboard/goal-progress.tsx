@@ -53,7 +53,7 @@ export function GoalProgress({ goals, unit }: { goals: ActivityGoalProgress[]; u
       </div>
       <p className="mt-4 text-xs text-neutral-500">
         {t("adjustGoals")}{" "}
-        <Link href="/dashboard/settings" className="text-[#fc4c02] hover:underline">
+        <Link href="/dashboard/settings" className="text-orange-400 hover:underline">
           {t("settingsLink")}
         </Link>
       </p>

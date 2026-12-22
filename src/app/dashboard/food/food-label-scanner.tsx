@@ -144,7 +144,7 @@ export function FoodLabelScanner({ onSubmit, onClose }: { onSubmit: (result: Foo
       {error && <p className="mb-3 text-xs text-red-400">{error}</p>}
 
       <div className="flex gap-2">
-        <button onClick={handleSubmit} className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#e04402]">
+        <button onClick={handleSubmit} className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]">
           ใช้ข้อมูลนี้
         </button>
         <button onClick={onClose} className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600">

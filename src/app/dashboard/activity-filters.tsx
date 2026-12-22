@@ -27,6 +27,7 @@ export function ActivityFilters({ types }: { types: string[] }) {
       <select
         value={searchParams.get("type") ?? "ALL"}
         onChange={(e) => updateParam("type", e.target.value, "ALL")}
+        aria-label={t("filterByTypeAriaLabel")}
         className={selectClass}
       >
         <option value="ALL">{t("allTypes")}</option>
@@ -39,6 +40,7 @@ export function ActivityFilters({ types }: { types: string[] }) {
       <select
         value={searchParams.get("range") ?? "all"}
         onChange={(e) => updateParam("range", e.target.value, "all")}
+        aria-label={t("filterByRangeAriaLabel")}
         className={selectClass}
       >
         {RANGE_VALUES.map((value) => (

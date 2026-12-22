@@ -212,7 +212,7 @@ export function QuickDownloadSheet({
                   key={value}
                   onClick={() => setLang(value)}
                   className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                    lang === value ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+                    lang === value ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
                   }`}
                 >
                   {value === "th" ? "ไทย" : "English"}
@@ -257,7 +257,7 @@ export function QuickDownloadSheet({
                   type="button"
                   onClick={handleShare}
                   disabled={downloading || sharing}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {sharing ? (
                     <>
@@ -285,7 +285,7 @@ export function QuickDownloadSheet({
                 className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   canWebShare
                     ? "flex-none border border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                    : "flex-1 bg-[#fc4c02] text-white hover:bg-[#e04402]"
+                    : "flex-1 bg-[#fc4c02] text-strava-ink hover:bg-[#e04402]"
                 }`}
               >
                 {downloading ? (

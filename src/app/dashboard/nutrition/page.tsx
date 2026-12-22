@@ -190,7 +190,7 @@ export default async function NutritionPage({ searchParams }: { searchParams: { 
           <p className="max-w-xs text-neutral-500">{t("incompleteProfile")}</p>
           <Link
             href="/dashboard/settings"
-            className="mt-2 rounded-xl bg-[#fc4c02] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#e04402]"
+            className="mt-2 rounded-xl bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
           >
             {t("fillProfile")}
           </Link>

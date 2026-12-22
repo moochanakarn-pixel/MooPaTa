@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -14,6 +14,7 @@ const INPUT_CLASS =
 export function ProfileForm({ initialName, hasCustomAvatar }: { initialName: string | null; hasCustomAvatar: boolean }) {
   const t = useTranslations("settings.profile");
   const router = useRouter();
+  const uid = useId();
   const [name, setName] = useState(initialName ?? "");
   const [savingName, setSavingName] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -66,6 +67,7 @@ export function ProfileForm({ initialName, hasCustomAvatar }: { initialName: str
         <button
           onClick={() => fileInput.current?.click()}
           disabled={uploadingAvatar}
+          aria-label={t("uploadPhoto")}
           className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-dashed border-neutral-700 bg-neutral-900/60 transition hover:border-neutral-600 disabled:opacity-50"
         >
           {hasCustomAvatar ? (
@@ -98,9 +100,16 @@ export function ProfileForm({ initialName, hasCustomAvatar }: { initialName: str
       </div>
 
       <div className="flex-1 space-y-2">
-        <label className="block text-xs text-neutral-500">{t("displayName")}</label>
+        <label className="block text-xs text-neutral-500" htmlFor={`${uid}-name`}>{t("displayName")}</label>
         <div className="flex gap-2">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} maxLength={60} className={INPUT_CLASS} />
+          <input
+            id={`${uid}-name`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("namePlaceholder")}
+            maxLength={60}
+            className={INPUT_CLASS}
+          />
           <button
             onClick={saveName}
             disabled={savingName || !name.trim() || name.trim() === (initialName ?? "")}

@@ -6,6 +6,22 @@ const config: Config = {
     extend: {
       colors: {
         strava: "#fc4c02",
+        // Text color for normal/small-size text sitting on a solid
+        // `bg-[#fc4c02]` fill (button/badge/tab labels, the date-strip's
+        // selected-day number, the avatar-initial circle). Found by the
+        // same axe-core audit as the neutral/accent fixes below: white
+        // text on this brand orange only clears 3.40:1 (passes the 3:1
+        // large-text threshold but fails 4.5:1 for normal text) — the app
+        // owner chose to keep the orange itself unchanged and darken the
+        // text instead. `#1f1a16` gives 5.07:1 against `#fc4c02` (and more
+        // against the lighter `#ff8a3d` end of the avatar gradient), well
+        // past the 4.5:1 minimum with the same kind of safety margin used
+        // elsewhere in this file. Deliberately NOT applied to large/bold
+        // text that already clears 3:1 as-is (e.g. the landing page's
+        // `text-5xl font-extrabold` "MooPaTa" heading) — those need no
+        // change and switching them would just be an unrequested
+        // visual tweak.
+        "strava-ink": "#1f1a16",
         // Every page/card/text color in this app is built from the
         // `neutral` scale (bg-neutral-950 for the page, bg-neutral-900 for
         // cards, text-neutral-100..600 for text) — the app was designed

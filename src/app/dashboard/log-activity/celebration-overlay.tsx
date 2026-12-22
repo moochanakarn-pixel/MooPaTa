@@ -84,7 +84,7 @@ export function CelebrationOverlay({
         </div>
         <button
           onClick={onContinue}
-          className="w-full rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#e04402]"
+          className="w-full rounded-xl bg-[#fc4c02] px-4 py-3 text-sm font-medium text-strava-ink transition hover:bg-[#e04402]"
         >
           {t("celebrationContinue")}
         </button>

@@ -34,7 +34,7 @@ export function UnitToggle({ initial }: { initial: UnitSystem }) {
           onClick={() => change(option)}
           disabled={saving}
           className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-            unit === option ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+            unit === option ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
           }`}
         >
           {option === "METRIC" ? t("metric") : t("imperial")}
@@ -86,7 +86,7 @@ export function LocaleToggle({ initial }: { initial: AppLocale }) {
           onClick={() => change(option)}
           disabled={saving}
           className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-            locale === option ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+            locale === option ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
           }`}
         >
           {LOCALE_LABELS[option]}
@@ -200,13 +200,14 @@ export function ActivityGoalsInput({ initialGoals, unit }: { initialGoals: Activ
                 min="1"
                 value={drafts[g.activityType] ?? ""}
                 onChange={(e) => setDrafts((prev) => ({ ...prev, [g.activityType]: e.target.value }))}
+                aria-label={t("goalValueAriaLabel", { type: typeLabel(g.activityType) })}
                 className="w-24 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-600"
               />
               <span className="text-sm text-neutral-500">{unitLabel}</span>
               <button
                 onClick={() => saveGoal(g.activityType, drafts[g.activityType] ?? "")}
                 disabled={savingType === g.activityType}
-                className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+                className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
               >
                 {savingType === g.activityType ? t("saving") : t("save")}
               </button>
@@ -227,6 +228,7 @@ export function ActivityGoalsInput({ initialGoals, unit }: { initialGoals: Activ
           <select
             value={newType}
             onChange={(e) => setNewType(e.target.value)}
+            aria-label={t("newGoalTypeAriaLabel")}
             className="w-28 flex-none rounded-lg border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-sm text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-600"
           >
             {availableTypes.map((v) => (
@@ -241,6 +243,7 @@ export function ActivityGoalsInput({ initialGoals, unit }: { initialGoals: Activ
             value={newValue}
             onChange={(e) => setNewValue(e.target.value)}
             placeholder={t("placeholder")}
+            aria-label={t("newGoalValueAriaLabel")}
             className="w-24 rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:ring-1 focus:ring-neutral-600"
           />
           <span className="text-sm text-neutral-500">{unitLabel}</span>

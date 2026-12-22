@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { parseActivityText } from "@/lib/activity-import-parse";
@@ -195,6 +195,14 @@ export function LogActivityForm({
 }) {
   const router = useRouter();
   const t = useTranslations("logActivity");
+  // See nutrition-profile-form.tsx's identical comment — unique ids for
+  // every `<label htmlFor>`/field pair in this form (none had one; found
+  // by an axe-core "label" rule re-check, though only the always-visible
+  // top-level fields surfaced in that automated pass — the rest sit
+  // inside a collapsed `<details>`/conditional sections axe doesn't
+  // evaluate while closed, but deserve the same fix since a screen reader
+  // user who opens them hits the identical problem).
+  const uid = useId();
   const locale = useLocale();
   const lang: FormatLang = locale === "en" ? "en" : "th";
   const TYPES = LOGGABLE_ACTIVITY_TYPES.map((value) => ({ value, label: t(`type${value}`) }));
@@ -638,7 +646,7 @@ export function LogActivityForm({
         <button
           onClick={() => setMode("manual")}
           className={`rounded-md px-2.5 py-1 font-medium transition ${
-            mode === "manual" ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+            mode === "manual" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
           }`}
         >
           {t("modeManual")}
@@ -646,7 +654,7 @@ export function LogActivityForm({
         <button
           onClick={() => setMode("import")}
           className={`rounded-md px-2.5 py-1 font-medium transition ${
-            mode === "import" ? "bg-[#fc4c02] text-white" : "text-neutral-400 hover:text-neutral-200"
+            mode === "import" ? "bg-[#fc4c02] text-strava-ink" : "text-neutral-400 hover:text-neutral-200"
           }`}
         >
           {t("modeImport")}
@@ -682,7 +690,7 @@ export function LogActivityForm({
           <button
             onClick={applyParsedText}
             disabled={!pasteText.trim()}
-            className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+            className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
           >
             {t("applyImport")}
           </button>
@@ -692,8 +700,8 @@ export function LogActivityForm({
       {mode === "manual" && (
         <>
         <div>
-          <label className={LABEL_CLASS}>{t("labelType")}</label>
-          <select value={type} onChange={(e) => setType(e.target.value)} className={INPUT_CLASS}>
+          <label className={LABEL_CLASS} htmlFor={`${uid}-type`}>{t("labelType")}</label>
+          <select id={`${uid}-type`} value={type} onChange={(e) => setType(e.target.value)} className={INPUT_CLASS}>
             {TYPES.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -703,14 +711,21 @@ export function LogActivityForm({
         </div>
 
         <div>
-          <label className={LABEL_CLASS}>{t("labelName")}</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} className={INPUT_CLASS} />
+          <label className={LABEL_CLASS} htmlFor={`${uid}-name`}>{t("labelName")}</label>
+          <input
+            id={`${uid}-name`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("namePlaceholder")}
+            className={INPUT_CLASS}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={LABEL_CLASS}>{t("labelDuration")}</label>
+            <label className={LABEL_CLASS} htmlFor={`${uid}-duration`}>{t("labelDuration")}</label>
             <input
+              id={`${uid}-duration`}
               type="number"
               min="1"
               value={durationMin}
@@ -719,8 +734,8 @@ export function LogActivityForm({
             />
           </div>
           <div>
-            <label className={LABEL_CLASS}>{t("labelIntensity")}</label>
-            <select value={intensity} onChange={(e) => setIntensity(e.target.value)} className={INPUT_CLASS}>
+            <label className={LABEL_CLASS} htmlFor={`${uid}-intensity`}>{t("labelIntensity")}</label>
+            <select id={`${uid}-intensity`} value={intensity} onChange={(e) => setIntensity(e.target.value)} className={INPUT_CLASS}>
               {INTENSITIES.map((i) => (
                 <option key={i.value} value={i.value}>
                   {i.label}
@@ -731,8 +746,9 @@ export function LogActivityForm({
         </div>
 
         <div>
-          <label className={LABEL_CLASS}>{t("labelStartedAt")}</label>
+          <label className={LABEL_CLASS} htmlFor={`${uid}-started-at`}>{t("labelStartedAt")}</label>
           <input
+            id={`${uid}-started-at`}
             type="datetime-local"
             lang={lang}
             value={startedAt}
@@ -771,8 +787,9 @@ export function LogActivityForm({
           <summary className="mb-3 cursor-pointer text-xs text-neutral-500">{t("moreInfoHint")}</summary>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={LABEL_CLASS}>{t("labelDistance")}</label>
+              <label className={LABEL_CLASS} htmlFor={`${uid}-distance`}>{t("labelDistance")}</label>
               <input
+                id={`${uid}-distance`}
                 type="number"
                 min="0"
                 step="0.01"
@@ -782,8 +799,15 @@ export function LogActivityForm({
               />
             </div>
             <div>
-              <label className={LABEL_CLASS}>{t("labelCalories")}</label>
-              <input type="number" min="0" value={calories} onChange={(e) => setCalories(e.target.value)} className={INPUT_CLASS} />
+              <label className={LABEL_CLASS} htmlFor={`${uid}-calories`}>{t("labelCalories")}</label>
+              <input
+                id={`${uid}-calories`}
+                type="number"
+                min="0"
+                value={calories}
+                onChange={(e) => setCalories(e.target.value)}
+                className={INPUT_CLASS}
+              />
               {!calories.trim() && estimatedCalories !== null && (
                 <button
                   type="button"
@@ -795,8 +819,9 @@ export function LogActivityForm({
               )}
             </div>
             <div>
-              <label className={LABEL_CLASS}>{t("labelAvgHr")}</label>
+              <label className={LABEL_CLASS} htmlFor={`${uid}-avg-hr`}>{t("labelAvgHr")}</label>
               <input
+                id={`${uid}-avg-hr`}
                 type="number"
                 min="0"
                 value={avgHeartRate}
@@ -805,8 +830,9 @@ export function LogActivityForm({
               />
             </div>
             <div>
-              <label className={LABEL_CLASS}>{t("labelMaxHr")}</label>
+              <label className={LABEL_CLASS} htmlFor={`${uid}-max-hr`}>{t("labelMaxHr")}</label>
               <input
+                id={`${uid}-max-hr`}
                 type="number"
                 min="0"
                 value={maxHeartRate}
@@ -815,8 +841,9 @@ export function LogActivityForm({
               />
             </div>
             <div>
-              <label className={LABEL_CLASS}>{t("labelCadence")}</label>
+              <label className={LABEL_CLASS} htmlFor={`${uid}-cadence`}>{t("labelCadence")}</label>
               <input
+                id={`${uid}-cadence`}
                 type="number"
                 min="0"
                 value={avgCadence}
@@ -826,12 +853,13 @@ export function LogActivityForm({
               />
             </div>
             <div>
-              <label className={LABEL_CLASS}>
+              <label className={LABEL_CLASS} htmlFor={`${uid}-best-pace`}>
                 {usesPace ? t("labelBestPace", { unit: paceUnit === 1000 ? t("unitKm") : t("unit100m") }) : t("labelBestSpeed")}
               </label>
               {usesPace ? (
                 <div className="flex items-center gap-1.5">
                   <input
+                    id={`${uid}-best-pace`}
                     type="number"
                     min="0"
                     value={bestPaceMin}
@@ -847,11 +875,13 @@ export function LogActivityForm({
                     value={bestPaceSec}
                     onChange={(e) => setBestPaceSec(e.target.value)}
                     placeholder={t("secondPlaceholder")}
+                    aria-label={t("labelBestPaceSeconds")}
                     className={INPUT_CLASS}
                   />
                 </div>
               ) : (
                 <input
+                  id={`${uid}-best-pace`}
                   type="number"
                   min="0"
                   step="0.1"
@@ -862,8 +892,9 @@ export function LogActivityForm({
               )}
             </div>
             <div>
-              <label className={LABEL_CLASS}>{t("labelRpe")}</label>
+              <label className={LABEL_CLASS} htmlFor={`${uid}-rpe`}>{t("labelRpe")}</label>
               <input
+                id={`${uid}-rpe`}
                 type="number"
                 min="1"
                 max="10"
@@ -877,8 +908,9 @@ export function LogActivityForm({
             </div>
           </div>
           <div className="mt-3">
-            <label className={LABEL_CLASS}>{t("labelNotes")}</label>
+            <label className={LABEL_CLASS} htmlFor={`${uid}-notes`}>{t("labelNotes")}</label>
             <textarea
+              id={`${uid}-notes`}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t("notesPlaceholder")}
@@ -936,6 +968,7 @@ export function LogActivityForm({
                       value={r.name}
                       onChange={(e) => updateExercise(r.id, { name: e.target.value })}
                       placeholder={t("exerciseNamePlaceholder")}
+                      aria-label={t("exerciseNamePlaceholder")}
                       list="exercise-name-history"
                       className={`${INPUT_CLASS} flex-1`}
                     />
@@ -987,6 +1020,7 @@ export function LogActivityForm({
                           min="1"
                           value={s.reps}
                           onChange={(e) => updateSetRow(r.id, s.id, { reps: e.target.value })}
+                          aria-label={t("repsSetAriaLabel", { set: i + 1 })}
                           className={INPUT_CLASS}
                         />
                         <input
@@ -996,6 +1030,7 @@ export function LogActivityForm({
                           value={s.weightKg}
                           onChange={(e) => updateSetRow(r.id, s.id, { weightKg: e.target.value })}
                           placeholder={t("weightPlaceholder")}
+                          aria-label={t("weightSetAriaLabel", { set: i + 1 })}
                           className={INPUT_CLASS}
                         />
                         <input
@@ -1007,6 +1042,7 @@ export function LogActivityForm({
                           onChange={(e) => updateSetRow(r.id, s.id, { rpe: e.target.value })}
                           placeholder="-"
                           title={t("rpeCellTitle")}
+                          aria-label={t("rpeSetAriaLabel", { set: i + 1 })}
                           className={`${INPUT_CLASS} px-1.5`}
                         />
                         <button
@@ -1035,6 +1071,7 @@ export function LogActivityForm({
                       value={r.notes}
                       onChange={(e) => updateExercise(r.id, { notes: e.target.value })}
                       placeholder={t("exerciseNotesPlaceholder")}
+                      aria-label={t("exerciseNotesAriaLabel", { name: r.name.trim() || t("exerciseNamePlaceholder") })}
                       maxLength={500}
                       rows={1}
                       className={`${INPUT_CLASS} resize-y text-xs`}
@@ -1067,7 +1104,7 @@ export function LogActivityForm({
         <button
           onClick={save}
           disabled={saving}
-          className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+          className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
         >
           {saving ? t("saving") : activityId ? t("saveEdit") : t("saveNew")}
         </button>

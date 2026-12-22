@@ -105,6 +105,7 @@ export function ProgressPhotosCard({
               <button
                 onClick={() => fileInputs.current[a.angle]?.click()}
                 disabled={uploading === a.angle}
+                aria-label={t("uploadAriaLabel", { angle: PHOTO_ANGLE_LABEL[a.angle] })}
                 className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-neutral-700 bg-neutral-900/60 transition hover:border-neutral-600 disabled:opacity-50"
               >
                 {latest ? (

@@ -107,7 +107,7 @@ export function DateStrip({ selectedDate, todayDate }: { selectedDate: string; t
               disabled={isFuture}
               className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 transition ${
                 isSelected
-                  ? "bg-[#fc4c02] text-white"
+                  ? "bg-[#fc4c02] text-strava-ink"
                   : isFuture
                     ? "text-neutral-700"
                     : "text-neutral-300 hover:bg-neutral-800/60"

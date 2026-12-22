@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -35,6 +35,10 @@ const LABEL_CLASS = "mb-1 block text-xs text-neutral-500";
 export function MacroPreferencesForm({ initial }: { initial: MacroPreferencesInitial }) {
   const t = useTranslations("settings.macroPreferencesForm");
   const router = useRouter();
+  // See nutrition-profile-form.tsx's identical comment — unique ids for
+  // the two `<label htmlFor>`/slider pairs below (found missing by the
+  // same axe-core "label" rule re-check).
+  const uid = useId();
   const proteinMin = initial.usedBodyComposition ? PROTEIN_G_PER_KG_LBM_MIN : PROTEIN_G_PER_KG_MIN;
   const proteinMax = initial.usedBodyComposition ? PROTEIN_G_PER_KG_LBM_MAX : PROTEIN_G_PER_KG_MAX;
   const proteinDefault = initial.usedBodyComposition ? PROTEIN_G_PER_KG_LBM : PROTEIN_G_PER_KG;
@@ -82,7 +86,7 @@ export function MacroPreferencesForm({ initial }: { initial: MacroPreferencesIni
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className={LABEL_CLASS}>
+          <label className={LABEL_CLASS} htmlFor={`${uid}-protein`}>
             {t("proteinLabel", {
               value: proteinGPerKg.toFixed(1),
               basis: initial.usedBodyComposition ? t("leanMass") : t("bodyweight"),
@@ -91,6 +95,7 @@ export function MacroPreferencesForm({ initial }: { initial: MacroPreferencesIni
           <span className="text-xs tabular-nums text-neutral-400">{t("perDay", { value: preview.proteinG })}</span>
         </div>
         <input
+          id={`${uid}-protein`}
           type="range"
           min={proteinMin}
           max={proteinMax}
@@ -107,10 +112,11 @@ export function MacroPreferencesForm({ initial }: { initial: MacroPreferencesIni
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className={LABEL_CLASS}>{t("fatLabel", { percent: Math.round(fatPercent * 100) })}</label>
+          <label className={LABEL_CLASS} htmlFor={`${uid}-fat`}>{t("fatLabel", { percent: Math.round(fatPercent * 100) })}</label>
           <span className="text-xs tabular-nums text-neutral-400">{t("perDay", { value: preview.fatG })}</span>
         </div>
         <input
+          id={`${uid}-fat`}
           type="range"
           min={FAT_PERCENT_MIN}
           max={FAT_PERCENT_MAX}
@@ -155,7 +161,7 @@ export function MacroPreferencesForm({ initial }: { initial: MacroPreferencesIni
         <button
           onClick={() => save(proteinGPerKg, fatPercent)}
           disabled={saving}
-          className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-50"
+          className="rounded-lg bg-[#fc4c02] px-4 py-2 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
         >
           {saving ? t("saving") : t("save")}
         </button>

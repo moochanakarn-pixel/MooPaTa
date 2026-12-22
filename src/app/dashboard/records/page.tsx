@@ -277,7 +277,7 @@ export default async function RecordsPage() {
               {r.type === "WeightTraining" && (
                 <Link
                   href="/dashboard/weight-training"
-                  className="mt-3 block border-t border-neutral-800/60 pt-3 text-center text-xs text-[#fc4c02] hover:underline"
+                  className="mt-3 block border-t border-neutral-800/60 pt-3 text-center text-xs text-orange-400 hover:underline"
                 >
                   {t("weightTrainingLink")}
                 </Link>

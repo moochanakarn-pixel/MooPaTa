@@ -16,7 +16,18 @@ export interface ActivityColor {
 
 const RUN: ActivityColor = {
   bg: "bg-[#fc4c02]/10",
-  text: "text-[#fc4c02]",
+  // Not `text-[#fc4c02]` raw: found by a live axe-core re-check (not the
+  // original crawl, which never happened to seed a monthly goal for "Run"
+  // — `goal-progress.tsx` is the one place `color.text` labels real text,
+  // not just an icon) that it only clears 3.12:1 as plain text on the
+  // cream card background, below the 4.5:1 minimum. Every *other*
+  // ActivityColor here already uses a named Tailwind shade at "-400",
+  // which this app's tailwind.config.ts darkens specifically because
+  // it's used as text on this background — Run was the one outlier still
+  // hardcoding the raw, undarkened brand hex instead of going through
+  // that same mechanism. `orange-400` is that darkened shade and reads
+  // close enough to the brand color for an activity-type accent.
+  text: "text-orange-400",
   ring: "ring-[#fc4c02]/25",
   from: "from-[#fc4c02]",
   to: "to-[#ff8a3d]",

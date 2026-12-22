@@ -138,7 +138,7 @@ function CreateForm({ foods, onCancel, onSaved }: { foods: LibraryFood[]; onCanc
         <button
           onClick={save}
           disabled={saving}
-          className="rounded-lg bg-[#fc4c02] px-4 py-1.5 text-sm font-medium text-white transition hover:bg-[#e04402] disabled:opacity-60"
+          className="rounded-lg bg-[#fc4c02] px-4 py-1.5 text-sm font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-60"
         >
           {saving ? "กำลังบันทึก..." : "บันทึก"}
         </button>
