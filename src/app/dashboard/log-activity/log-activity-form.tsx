@@ -9,7 +9,8 @@ import { LOGGABLE_ACTIVITY_TYPES } from "@/lib/activity-types";
 import { estimateCalories, type Intensity } from "@/lib/calorie-estimate";
 import type { ExerciseStat, WorkoutSession } from "@/lib/exercise-stats";
 import { formatActivityDate, type FormatLang, type UnitSystem } from "@/lib/format";
-import { Button } from "@/components/button";
+import { Button, Spinner } from "@/components/button";
+import { SkeletonBar } from "@/components/skeleton";
 import { CelebrationOverlay } from "./celebration-overlay";
 
 const INPUT_CLASS =
@@ -795,12 +796,39 @@ export function LogActivityForm({
         <div className="space-y-2">
           <p className="text-xs text-neutral-400">{t("photoIntro")}</p>
           {photoAnalyzing ? (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-8 text-center">
-              <svg viewBox="0 0 24 24" className="h-6 w-6 animate-spin text-neutral-400">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeOpacity="0.25" />
-                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              </svg>
-              <span className="text-xs text-neutral-400">{t("photoAnalyzing")}</span>
+            // Skeleton shaped like the manual-mode fields a successful
+            // analysis drops the user straight into (type/name/duration+
+            // intensity/started-at — applyParsed() switches mode to
+            // "manual" on success, so this panel's own loading state never
+            // gets its own "result" view to mimic; it mimics the
+            // destination's instead) rather than a shapeless spinner box.
+            <div className="space-y-3 rounded-xl border border-dashed border-neutral-700 p-3">
+              <div className="flex items-center gap-2">
+                <Spinner className="h-4 w-4 text-neutral-400" />
+                <span className="text-xs text-neutral-400">{t("photoAnalyzing")}</span>
+              </div>
+              <div>
+                <SkeletonBar className="mb-1 h-3 w-16" />
+                <SkeletonBar className="h-[38px] w-full" />
+              </div>
+              <div>
+                <SkeletonBar className="mb-1 h-3 w-20" />
+                <SkeletonBar className="h-[38px] w-full" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <SkeletonBar className="mb-1 h-3 w-14" />
+                  <SkeletonBar className="h-[38px] w-full" />
+                </div>
+                <div>
+                  <SkeletonBar className="mb-1 h-3 w-14" />
+                  <SkeletonBar className="h-[38px] w-full" />
+                </div>
+              </div>
+              <div>
+                <SkeletonBar className="mb-1 h-3 w-24" />
+                <SkeletonBar className="h-[38px] w-full" />
+              </div>
             </div>
           ) : photoPendingFile ? (
             <div className="rounded-xl border border-neutral-700 p-3">

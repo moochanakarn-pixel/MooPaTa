@@ -4,7 +4,8 @@ import { useId, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { GRAM_UNIT, MEAL_TYPE_LABEL } from "@/lib/food";
 import type { ParsedFoodRow } from "@/lib/meal-import-parse";
-import { Button } from "@/components/button";
+import { Button, Spinner } from "@/components/button";
+import { SkeletonBar } from "@/components/skeleton";
 
 // Grandchild of the diary page, opened from a secondary button in the add-
 // food panel — same i18n scope decision as import-meal-panel.tsx/
@@ -248,12 +249,29 @@ export function PhotoMealPanel({
             (ตัวเลขเป็นค่าประมาณ ตรวจสอบและแก้ไขได้ก่อนบันทึกเสมอ)
           </p>
           {analyzing ? (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 py-8 text-center">
-              <svg viewBox="0 0 24 24" className="h-6 w-6 animate-spin text-neutral-400">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeOpacity="0.25" />
-                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              </svg>
-              <span className="text-xs text-neutral-400">กำลังวิเคราะห์รูป...</span>
+            // Skeleton rows shaped like the real per-food cards below
+            // (checkbox+name row, hint line, 5-column macro grid) instead
+            // of a shapeless spinner box — settles into the actual result
+            // without a layout jump once the response lands.
+            <div className="space-y-2 rounded-xl border border-dashed border-neutral-700 p-3">
+              <div className="flex items-center gap-2">
+                <Spinner className="h-4 w-4 text-neutral-400" />
+                <span className="text-xs text-neutral-400">กำลังวิเคราะห์รูป...</span>
+              </div>
+              {[0, 1].map((i) => (
+                <div key={i} className="rounded-lg border border-neutral-800 p-3">
+                  <div className="mb-2 flex items-center gap-2">
+                    <SkeletonBar className="h-4 w-4" />
+                    <SkeletonBar className="h-7 flex-1" />
+                  </div>
+                  <SkeletonBar className="mb-1.5 ml-6 h-2.5 w-40" />
+                  <div className="grid grid-cols-5 gap-1.5 pl-6">
+                    {Array.from({ length: 5 }).map((_, j) => (
+                      <SkeletonBar key={j} className="h-7" />
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           ) : pendingFile ? (
             <div className="rounded-xl border border-neutral-700 p-3">
