@@ -78,7 +78,16 @@ export function PhotoMealPanel({
   // associated even though it's visible right above the field.
   const noteInputId = useId();
   const mealTypeInputId = useId();
+  const dishNameInputId = useId();
   const [rows, setRows] = useState<EditableRow[] | null>(null);
+  // The AI's guess at an overall dish name when the rows below are all
+  // components of one dish (e.g. "ทงคตสึราเมง" for soup/noodles/pork) — null
+  // whenever there's nothing to group (0/1 row, or several unrelated
+  // items). Editable before saving so the user can rename it or clear it to
+  // opt out of grouping; only ever sent to the server (as every kept row's
+  // groupLabel) when there's still more than 1 row left to group — see
+  // saveAll() below and FoodLog.groupLabel's schema comment.
+  const [dishName, setDishName] = useState<string | null>(null);
   const [mealType, setMealType] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -136,6 +145,7 @@ export function PhotoMealPanel({
       }
       const items: ParsedFoodRow[] = data.items ?? [];
       setRows(toEditable(items));
+      setDishName(typeof data.dishName === "string" ? data.dishName : null);
       clearPending();
       if (items.length === 0) {
         setError("ไม่พบอาหารในรูปนี้ ลองถ่ายใหม่ให้เห็นอาหารชัดเจนขึ้น");
@@ -173,6 +183,12 @@ export function PhotoMealPanel({
     }
     setError(null);
     setSaving(true);
+    // Grouping only makes sense with >1 kept row — if the user unchecked
+    // everything but one item, there's nothing left to collapse it with,
+    // so groupLabel stays unsent (the server would reach the same "ignore
+    // it" outcome anyway via the count>1 render rule, but not sending it
+    // avoids storing a pointless label on a lone row).
+    const groupLabel = kept.length > 1 ? dishName?.trim() || null : null;
     try {
       for (const r of kept) {
         const grams = Number(r.grams);
@@ -191,6 +207,7 @@ export function PhotoMealPanel({
             grams,
             mealType: mealType || null,
             ...(isToday ? {} : { loggedAt: viewDate }),
+            ...(groupLabel ? { groupLabel } : {}),
             food: {
               name: r.name.trim(),
               caloriesPer100g: (Number.isFinite(calories) ? calories : 0) * ratio,
@@ -297,6 +314,20 @@ export function PhotoMealPanel({
         </>
       ) : (
         <>
+          {rows.length > 1 && (
+            <div className="mb-3">
+              <label htmlFor={dishNameInputId} className="mb-1 block text-xs text-neutral-400">
+                ชื่อจานรวม (ไม่บังคับ) — ใช้จัดกลุ่มรายการด้านล่างให้เห็นว่ามาจากจานเดียวกัน
+              </label>
+              <input
+                id={dishNameInputId}
+                value={dishName ?? ""}
+                onChange={(e) => setDishName(e.target.value)}
+                placeholder="เช่น ทงคตสึราเมง — เว้นว่างไว้ถ้าไม่อยากจัดกลุ่ม"
+                className={INPUT_CLASS}
+              />
+            </div>
+          )}
           {rows.length === 0 ? (
             <p className="py-4 text-center text-sm text-neutral-500">ไม่พบรายการอาหารในรูปนี้</p>
           ) : (
@@ -378,6 +409,7 @@ export function PhotoMealPanel({
             <button
               onClick={() => {
                 setRows(null);
+                setDishName(null);
                 setError(null);
               }}
               className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:border-neutral-600"

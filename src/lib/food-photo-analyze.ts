@@ -23,6 +23,20 @@ const FoodPhotoItemSchema = z.object({
 });
 
 const FoodPhotoAnalysisSchema = z.object({
+  // Only meaningful when there's more than one item below AND they're all
+  // part of one serving someone would call "a dish" (e.g. the soup/
+  // noodles/pork of one bowl of ramen) — null for a single item, or for
+  // several unrelated items in the same photo (e.g. a plate of fried rice
+  // next to a glass of orange juice), since there's nothing to usefully
+  // group those under. Used only to label a collapsible group in the
+  // diary UI (PhotoMealPanel/groupLogEntriesByLabel) — never affects how
+  // any item's own macros are computed.
+  dishName: z
+    .string()
+    .nullable()
+    .describe(
+      "ชื่อเรียกรวมของอาหารทั้งจาน ถ้ารายการด้านล่างเป็นส่วนประกอบของอาหารจานเดียวกัน (เช่น 'ทงคตสึราเมง' สำหรับรูปที่มีทั้งซุป เส้น หมู) ใส่ null ถ้ามีรายการเดียว หรือถ้ารายการที่เห็นเป็นอาหาร/เครื่องดื่มคนละอย่างที่ไม่ได้นับเป็นจานเดียวกัน (เช่น ข้าวผัดคู่กับน้ำส้ม)",
+    ),
   items: z.array(FoodPhotoItemSchema),
 });
 
@@ -33,9 +47,11 @@ const FoodPhotoAnalysisSchema = z.object({
 // the way the two AI-import prompts elsewhere in the app risk doing.
 const PROMPT = `ดูรูปนี้แล้วระบุว่ามีอาหารหรือเครื่องดื่มอะไรบ้าง (แยกเป็นรายการถ้ามีมากกว่า 1 อย่างในรูป เช่น ข้าวกับกับข้าวหลายอย่างในจานเดียว) ประมาณน้ำหนัก (กรัม) ของแต่ละรายการ แล้วคำนวณแคลอรี่ โปรตีน คาร์บ และไขมันของปริมาณที่ประมาณนั้น
 
+ถ้ารายการที่แยกไว้เป็นส่วนประกอบของอาหารจานเดียวกัน (เช่น ซุป เส้น และหมู ที่เป็นส่วนประกอบของราเมงชามเดียว) ให้ตั้งชื่อรวมของจานนั้นไว้ที่ dishName ด้วย (เช่น "ทงคตสึราเมง") — ใส่ null ถ้ามีรายการเดียว หรือถ้าในรูปมีอาหาร/เครื่องดื่มหลายอย่างที่ไม่ได้นับเป็นจานเดียวกัน
+
 ถ้าไม่แน่ใจปริมาณที่แท้จริง ให้ใช้หลัก safety margin คือประมาณแบบเผื่อไว้ก่อน เลือกใช้ค่าแคลอรี่/แมโครที่ค่อนไปทางสูงในช่วงที่เป็นไปได้ ดีกว่าค่าต่ำสุด เพราะประเมินแคลอรี่ที่กินต่ำกว่าความจริงจะกระทบการควบคุมน้ำหนักมากกว่าประเมินสูงกว่าจริงเล็กน้อย
 
-ถ้าในรูปไม่เห็นอาหารหรือเครื่องดื่มเลย ให้ตอบ items เป็น array ว่าง`;
+ถ้าในรูปไม่เห็นอาหารหรือเครื่องดื่มเลย ให้ตอบ dishName เป็น null และ items เป็น array ว่าง`;
 
 export class FoodPhotoAnalysisError extends Error {}
 
@@ -54,7 +70,16 @@ function buildPromptText(userNote: string | null): string {
   return `${PROMPT}\n\nผู้ใช้พิมพ์ข้อมูลเพิ่มเติมเกี่ยวกับรูปนี้ไว้ว่า: "${userNote}"\nใช้ข้อมูลนี้ปรับปริมาณ/การตีความรูปให้ตรงกับที่ผู้ใช้อธิบาย (เช่น กินไปแค่บางส่วนจากที่เห็นในรูปทั้งหมด ปริมาณจริงต่างจากที่ดูด้วยตาเปล่า) แทนที่จะประมาณจากภาพอย่างเดียว — ถ้าข้อมูลนี้ขัดกับสิ่งที่เห็นในรูป ให้เชื่อข้อมูลที่ผู้ใช้พิมพ์มากกว่า เพราะผู้ใช้รู้บริบทจริงที่รูปเดียวบอกไม่ได้หมด`;
 }
 
-// Returns rows in the exact ParsedFoodRow shape the paste-based import flow
+export interface FoodPhotoAnalysisResult {
+  // See FoodPhotoAnalysisSchema's dishName field — null whenever there's
+  // nothing meaningful to group the items under (0 or 1 item, or several
+  // unrelated items). Never required to be non-null even with >1 item: the
+  // model can still legitimately say two items aren't one dish.
+  dishName: string | null;
+  items: ParsedFoodRow[];
+}
+
+// items is in the exact ParsedFoodRow shape the paste-based import flow
 // uses, so the UI's editable-rows-and-save code can treat a photo result and
 // a pasted-text result identically. hasRealGrams is always true here — a
 // vision estimate always gives *some* weight, unlike a pasted table that may
@@ -63,7 +88,7 @@ export async function analyzeFoodPhoto(
   imageBase64: string,
   mediaType: ImageMediaType,
   userNote: string | null = null,
-): Promise<ParsedFoodRow[]> {
+): Promise<FoodPhotoAnalysisResult> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new FoodPhotoAnalysisError("missing_api_key");
   }
@@ -89,7 +114,7 @@ export async function analyzeFoodPhoto(
 
   if (!response.parsed_output) throw new FoodPhotoAnalysisError("parse_failed");
 
-  return response.parsed_output.items.map((item) => ({
+  const items = response.parsed_output.items.map((item) => ({
     name: item.name,
     grams: Math.max(1, Math.round(item.estimatedGrams)),
     calories: Math.max(0, item.calories),
@@ -98,4 +123,13 @@ export async function analyzeFoodPhoto(
     fatG: Math.max(0, item.fatG),
     hasRealGrams: true,
   }));
+  // Dropped to null when there's nothing to group — mirrors the schema's own
+  // "only meaningful with >1 item" rule rather than trusting the model to
+  // always honor it, since a stray dishName on a single-item result would
+  // otherwise just sit unused (groupLabel is never set from it either way —
+  // see PhotoMealPanel — but keeping this shape honest avoids confusion for
+  // any future caller of this function).
+  const dishName = items.length > 1 ? response.parsed_output.dishName : null;
+
+  return { dishName, items };
 }

@@ -255,6 +255,9 @@
       "repeat": "Repeat",
       "edit": "Edit",
       "delete": "Delete",
+      "groupItemCount": "{count} items",
+      "expandGroupAriaLabel": "Show items in {label}",
+      "collapseGroupAriaLabel": "Collapse {label}",
       "errors": {
         "invalidGrams": "Enter a valid amount (grams) before saving",
         "saveFailed": "Save failed — check the data and try again",

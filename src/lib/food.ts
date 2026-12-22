@@ -120,3 +120,62 @@ export const MEAL_TYPE_LABEL: Record<string, string> = {
   SNACK: "ของว่าง",
   "": "ไม่ระบุมื้อ",
 };
+
+// Groups same-day food-log rows that share a non-null groupLabel (set once,
+// at save time, by the photo-scan AI import — see PhotoMealPanel and
+// FoodLog.groupLabel's schema comment) into one collapsible row, so a
+// multi-component dish (scanning a bowl of ramen produces separate
+// "soup"/"noodles"/"pork" rows) reads as "1 dish" first, with its parts one
+// tap away, instead of several unrelated-looking rows.
+//
+// Grouping is by the label text alone, not a unique per-scan token — the
+// simplest option that needs no extra column and never produces a wrong
+// total, since every underlying row (and every sum computed from it
+// elsewhere in the app) is untouched either way. The one accepted
+// trade-off: scanning the exact same dish name twice on the same day merges
+// both scans into one visual group — harmless in practice (it only changes
+// how rows are grouped on screen, never a number), and not expected to come
+// up often since the AI names each scan independently.
+//
+// A label currently held by only 1 row (every other member of that scan's
+// batch has since been edited/deleted away) comes back as an ordinary
+// standalone row instead of a "group of 1" — nothing to collapse into if
+// there's only one row left.
+//
+// Generic over T so the diary UI's own row type can be passed straight in
+// without a conversion step; this file only needs the one field to decide
+// how to bucket them.
+export interface GroupableLogEntry {
+  groupLabel: string | null;
+}
+
+export type GroupedLogRow<T extends GroupableLogEntry> =
+  | { kind: "single"; entry: T }
+  | { kind: "group"; label: string; entries: T[] };
+
+export function groupLogEntriesByLabel<T extends GroupableLogEntry>(entries: T[]): GroupedLogRow<T>[] {
+  const byLabel = new Map<string, T[]>();
+  for (const e of entries) {
+    if (!e.groupLabel) continue;
+    const bucket = byLabel.get(e.groupLabel);
+    if (bucket) bucket.push(e);
+    else byLabel.set(e.groupLabel, [e]);
+  }
+
+  const rows: GroupedLogRow<T>[] = [];
+  const emitted = new Set<string>();
+  for (const e of entries) {
+    const bucket = e.groupLabel ? byLabel.get(e.groupLabel) : undefined;
+    if (bucket && bucket.length > 1) {
+      // Emit the whole group at its first member's position in the
+      // original order; later members of the same group are skipped here
+      // since they were already included in that one row.
+      if (emitted.has(e.groupLabel!)) continue;
+      emitted.add(e.groupLabel!);
+      rows.push({ kind: "group", label: e.groupLabel!, entries: bucket });
+    } else {
+      rows.push({ kind: "single", entry: e });
+    }
+  }
+  return rows;
+}

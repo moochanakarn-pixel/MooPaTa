@@ -255,6 +255,9 @@
       "repeat": "ทำซ้ำ",
       "edit": "แก้ไข",
       "delete": "ลบ",
+      "groupItemCount": "{count} รายการ",
+      "expandGroupAriaLabel": "ดูรายการใน {label}",
+      "collapseGroupAriaLabel": "ย่อ {label}",
       "errors": {
         "invalidGrams": "กรอกปริมาณ (กรัม) ให้ถูกต้องก่อนบันทึก",
         "saveFailed": "บันทึกไม่สำเร็จ ตรวจสอบข้อมูลแล้วลองใหม่อีกครั้ง",

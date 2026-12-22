@@ -93,6 +93,7 @@ export default async function FoodPage({ searchParams }: { searchParams: { date?
       cholesterolMg: m.cholesterolMg,
       fiberG: m.fiberG,
       unitLabel: l.food.unitLabel,
+      groupLabel: l.groupLabel,
     };
   });
 

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   GENERIC_UNIT,
   GRAM_UNIT,
+  groupLogEntriesByLabel,
   isGramUnit,
   macrosForGrams,
   MEAL_TYPE_LABEL,
@@ -50,6 +51,11 @@ export interface TodayLogEntry {
   cholesterolMg: number | null;
   fiberG: number | null;
   unitLabel: string;
+  // Set only when this row came from a photo-scan AI import that produced
+  // more than one item for one dish (see FoodLog.groupLabel's schema
+  // comment) — groupLogEntriesByLabel (src/lib/food.ts) uses it to render
+  // this row collapsed under the dish name below instead of on its own.
+  groupLabel: string | null;
 }
 
 export interface DailyTargets {
@@ -167,6 +173,18 @@ export function FoodLogView({
   const [copyError, setCopyError] = useState<string | null>(null);
   const [loggingTemplateId, setLoggingTemplateId] = useState<string | null>(null);
   const [templateError, setTemplateError] = useState<string | null>(null);
+  // Which dish groups (keyed by groupLabel — see groupLogEntriesByLabel) are
+  // expanded to show their individual rows. Collapsed by default: the whole
+  // point is to show "1 dish" first, not every component up front.
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+  function toggleGroup(label: string) {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      return next;
+    });
+  }
   // Starts unset (matches what the server renders) and is filled in by the
   // effect below right after mount — computing the time-of-day guess in the
   // initializer would run it once during SSR and again on the client, and
@@ -537,6 +555,125 @@ export function FoodLogView({
     } else {
       setTemplateError(t("errors.logTemplateFailed"));
     }
+  }
+
+  // Collapses same-dish rows from one photo scan into a single group — see
+  // groupLogEntriesByLabel's own comment for why this is label-text-based
+  // rather than a unique per-scan id, and why a group that's down to 1 row
+  // renders as an ordinary standalone row instead.
+  const displayRows = useMemo(() => groupLogEntriesByLabel(todayLogs), [todayLogs]);
+
+  // One logged row's markup — unchanged from before grouping existed, just
+  // pulled out so it can be reused both for an ungrouped row and for each
+  // row inside an expanded dish group (edit/repeat/delete all still act on
+  // that one row exactly as before; grouping is purely a display concern).
+  function renderLogRow(l: TodayLogEntry) {
+    if (editingId === l.id) {
+      return (
+        <li key={l.id} className="rounded-xl border border-neutral-800/80 bg-neutral-900/40 px-5 py-4">
+          <p className="mb-3 truncate text-sm font-medium text-neutral-200">{l.foodName}</p>
+          <div className="mb-2 flex items-center gap-2">
+            <label htmlFor={editQuantityInputId} className="text-xs text-neutral-500">
+              {isGramUnit(l.unitLabel) ? t("amountGrams") : t("quantityUnit", { unit: l.unitLabel })}
+            </label>
+            <input
+              id={editQuantityInputId}
+              type="number"
+              min="1"
+              value={editGrams}
+              onChange={(e) => setEditGrams(e.target.value)}
+              className={`${INPUT_CLASS} w-24`}
+            />
+          </div>
+          <div className="mb-2 flex items-center gap-2">
+            <label htmlFor={editMealInputId} className="text-xs text-neutral-500">{t("meal")}</label>
+            <select
+              id={editMealInputId}
+              value={editMealType}
+              onChange={(e) => setEditMealType(e.target.value)}
+              className={`${INPUT_CLASS} w-36`}
+            >
+              {MEAL_TYPE_OPTIONS.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="mb-2 text-xs text-neutral-600">
+            {t("editNote.before")}{" "}
+            <Link href={`/dashboard/food/library?edit=${l.foodId}`} className="text-lime-400 hover:underline">
+              {t("editNote.link")}
+            </Link>{" "}
+            {t("editNote.after")}
+          </p>
+          {editError && <p className="mb-2 text-xs text-red-400">{editError}</p>}
+          <div className="flex gap-2">
+            <button
+              onClick={() => saveEdit(l.id)}
+              disabled={editSaving}
+              className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-xs font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
+            >
+              {editSaving ? t("saving") : t("save")}
+            </button>
+            <button
+              onClick={() => setEditingId(null)}
+              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 hover:border-neutral-600"
+            >
+              {t("cancel")}
+            </button>
+          </div>
+        </li>
+      );
+    }
+    return (
+      <li
+        key={l.id}
+        className="flex items-center justify-between gap-3 rounded-xl border border-neutral-800/80 bg-neutral-900/40 px-5 py-4"
+      >
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 truncate text-sm font-medium text-neutral-200">
+            <span className="truncate">{l.foodName}</span>
+            {healthFlags.highUricAcid && matchesPurineKeyword(l.foodName) && (
+              <span
+                title={t("highPurineTitle")}
+                className="flex-none rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-400"
+              >
+                {t("highPurineBadge")}
+              </span>
+            )}
+          </p>
+          <p className="mt-1 text-xs text-neutral-500">
+            {Math.round(l.grams)} {l.unitLabel} · {Math.round(l.calories)} kcal · {Math.round(l.proteinG)}p / {Math.round(l.carbG)}c /{" "}
+            {Math.round(l.fatG)}f
+          </p>
+        </div>
+        <div className="flex flex-none items-center gap-2.5">
+          <button
+            onClick={() => repeatLog(l.id)}
+            disabled={repeatingId === l.id}
+            className="text-neutral-600 transition hover:text-lime-400 disabled:opacity-50"
+            title={t("repeat")}
+          >
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <rect x="7" y="7" width="9" height="9" rx="1.6" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M4 13V5.5A1.5 1.5 0 0 1 5.5 4H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <button onClick={() => startEdit(l)} className="text-neutral-600 transition hover:text-neutral-300" title={t("edit")}>
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path d="M4 16l.5-2.8L13 4.7l2.3 2.3L6.8 15.5 4 16Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M11.3 6.4l2.3 2.3" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </button>
+          <button onClick={() => deleteLog(l.id)} className="text-neutral-600 transition hover:text-red-400" title={t("delete")}>
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      </li>
+    );
   }
 
   function prevDateKey(dateKey: string): string {
@@ -954,111 +1091,46 @@ export function FoodLogView({
         </div>
       ) : (
         <ul className="space-y-2.5">
-          {todayLogs.map((l) =>
-            editingId === l.id ? (
-              <li key={l.id} className="rounded-xl border border-neutral-800/80 bg-neutral-900/40 px-5 py-4">
-                <p className="mb-3 truncate text-sm font-medium text-neutral-200">{l.foodName}</p>
-                <div className="mb-2 flex items-center gap-2">
-                  <label htmlFor={editQuantityInputId} className="text-xs text-neutral-500">
-                    {isGramUnit(l.unitLabel) ? t("amountGrams") : t("quantityUnit", { unit: l.unitLabel })}
-                  </label>
-                  <input
-                    id={editQuantityInputId}
-                    type="number"
-                    min="1"
-                    value={editGrams}
-                    onChange={(e) => setEditGrams(e.target.value)}
-                    className={`${INPUT_CLASS} w-24`}
-                  />
-                </div>
-                <div className="mb-2 flex items-center gap-2">
-                  <label htmlFor={editMealInputId} className="text-xs text-neutral-500">{t("meal")}</label>
-                  <select
-                    id={editMealInputId}
-                    value={editMealType}
-                    onChange={(e) => setEditMealType(e.target.value)}
-                    className={`${INPUT_CLASS} w-36`}
+          {displayRows.map((row) => {
+            if (row.kind === "single") return renderLogRow(row.entry);
+
+            const isExpanded = expandedGroups.has(row.label);
+            const groupCalories = row.entries.reduce((sum, e) => sum + e.calories, 0);
+            return (
+              <li key={`group:${row.label}`} className="rounded-xl border border-neutral-800/80 bg-neutral-900/40">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(row.label)}
+                  aria-expanded={isExpanded}
+                  aria-label={
+                    isExpanded
+                      ? t("collapseGroupAriaLabel", { label: row.label })
+                      : t("expandGroupAriaLabel", { label: row.label })
+                  }
+                  className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-neutral-200">{row.label}</p>
+                    <p className="mt-1 text-xs text-neutral-500">
+                      {t("groupItemCount", { count: row.entries.length })} · {Math.round(groupCalories)} kcal
+                    </p>
+                  </div>
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className={`h-4 w-4 flex-none text-neutral-500 transition-transform ${isExpanded ? "rotate-180" : ""}`}
                   >
-                    {MEAL_TYPE_OPTIONS.map((m) => (
-                      <option key={m.value} value={m.value}>
-                        {m.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <p className="mb-2 text-xs text-neutral-600">
-                  {t("editNote.before")}{" "}
-                  <Link href={`/dashboard/food/library?edit=${l.foodId}`} className="text-lime-400 hover:underline">
-                    {t("editNote.link")}
-                  </Link>{" "}
-                  {t("editNote.after")}
-                </p>
-                {editError && <p className="mb-2 text-xs text-red-400">{editError}</p>}
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => saveEdit(l.id)}
-                    disabled={editSaving}
-                    className="rounded-lg bg-[#fc4c02] px-3 py-1.5 text-xs font-medium text-strava-ink transition hover:bg-[#e04402] disabled:opacity-50"
-                  >
-                    {editSaving ? t("saving") : t("save")}
-                  </button>
-                  <button
-                    onClick={() => setEditingId(null)}
-                    className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 hover:border-neutral-600"
-                  >
-                    {t("cancel")}
-                  </button>
-                </div>
+                    <path d="M5 7.5 10 13l5-5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                {isExpanded && (
+                  <ul className="space-y-2.5 border-t border-neutral-800/80 px-3 py-3">
+                    {row.entries.map((l) => renderLogRow(l))}
+                  </ul>
+                )}
               </li>
-            ) : (
-              <li
-                key={l.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-800/80 bg-neutral-900/40 px-5 py-4"
-              >
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 truncate text-sm font-medium text-neutral-200">
-                    <span className="truncate">{l.foodName}</span>
-                    {healthFlags.highUricAcid && matchesPurineKeyword(l.foodName) && (
-                      <span
-                        title={t("highPurineTitle")}
-                        className="flex-none rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-400"
-                      >
-                        {t("highPurineBadge")}
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-1 text-xs text-neutral-500">
-                    {Math.round(l.grams)} {l.unitLabel} · {Math.round(l.calories)} kcal · {Math.round(l.proteinG)}p / {Math.round(l.carbG)}c /{" "}
-                    {Math.round(l.fatG)}f
-                  </p>
-                </div>
-                <div className="flex flex-none items-center gap-2.5">
-                  <button
-                    onClick={() => repeatLog(l.id)}
-                    disabled={repeatingId === l.id}
-                    className="text-neutral-600 transition hover:text-lime-400 disabled:opacity-50"
-                    title={t("repeat")}
-                  >
-                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                      <rect x="7" y="7" width="9" height="9" rx="1.6" stroke="currentColor" strokeWidth="1.5" />
-                      <path d="M4 13V5.5A1.5 1.5 0 0 1 5.5 4H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                  </button>
-                  <button onClick={() => startEdit(l)} className="text-neutral-600 transition hover:text-neutral-300" title={t("edit")}>
-                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                      <path d="M4 16l.5-2.8L13 4.7l2.3 2.3L6.8 15.5 4 16Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                      <path d="M11.3 6.4l2.3 2.3" stroke="currentColor" strokeWidth="1.5" />
-                    </svg>
-                  </button>
-                  <button onClick={() => deleteLog(l.id)} className="text-neutral-600 transition hover:text-red-400" title={t("delete")}>
-                    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                      <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    </svg>
-                  </button>
-                </div>
-              </li>
-            )
-          )}
+            );
+          })}
         </ul>
       )}
     </div>

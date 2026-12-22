@@ -47,8 +47,8 @@ export async function POST(req: NextRequest) {
   const note = typeof noteRaw === "string" ? noteRaw.trim().slice(0, MAX_NOTE_LENGTH) : "";
 
   try {
-    const items = await analyzeFoodPhoto(buf.toString("base64"), mediaType, note || null);
-    return NextResponse.json({ items });
+    const { dishName, items } = await analyzeFoodPhoto(buf.toString("base64"), mediaType, note || null);
+    return NextResponse.json({ dishName, items });
   } catch (err) {
     if (err instanceof FoodPhotoAnalysisError) {
       const status = err.message === "missing_api_key" ? 503 : 502;

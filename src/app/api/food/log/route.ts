@@ -46,6 +46,13 @@ export async function POST(req: NextRequest) {
   if (loggedAt === null) {
     return NextResponse.json({ error: "invalid_logged_at" }, { status: 400 });
   }
+  // Only ever sent by PhotoMealPanel, the same value on every row from one
+  // photo scan that produced more than one item — see FoodLog.groupLabel's
+  // schema comment and groupLogEntriesByLabel in src/lib/food.ts. Trimmed/
+  // capped the same way as other free-text fields (e.g. Food.name above);
+  // blank collapses to null rather than storing an empty-but-truthy label.
+  const groupLabelRaw = typeof body.groupLabel === "string" ? body.groupLabel.trim().slice(0, 100) : "";
+  const groupLabel = groupLabelRaw || null;
 
   let foodId: string;
 
@@ -192,6 +199,6 @@ export async function POST(req: NextRequest) {
     foodId = food.id;
   }
 
-  const log = await db.foodLog.create({ data: { userId, foodId, grams, mealType, ...(loggedAt ? { loggedAt } : {}) } });
+  const log = await db.foodLog.create({ data: { userId, foodId, grams, mealType, groupLabel, ...(loggedAt ? { loggedAt } : {}) } });
   return NextResponse.json({ ok: true, id: log.id });
 }
