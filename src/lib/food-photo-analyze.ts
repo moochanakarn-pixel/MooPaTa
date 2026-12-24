@@ -15,7 +15,24 @@ const MODEL = "claude-haiku-5-5"; // simple photo classification/estimation — 
 
 const FoodPhotoItemSchema = z.object({
   name: z.string().describe("ชื่ออาหารหรือเครื่องดื่มที่เห็นในรูป เป็นภาษาไทย"),
-  estimatedGrams: z.number().describe("น้ำหนักโดยประมาณของรายการนี้ หน่วยกรัม"),
+  // Filled in BEFORE the numeric fields below (Zod schema field order == the
+  // order Claude fills them in for structured output), so the model has to
+  // reason through ingredients/cooking method/size-vs-reference-object once
+  // per item before it commits to a gram figure, instead of jumping straight
+  // to a number. This field is never surfaced to the user or stored anywhere
+  // (dropped in analyzeFoodPhoto's .map() below) — it only exists to make the
+  // numbers that follow it more accurate, the same "think before you answer"
+  // trick a chain-of-thought prompt uses, just expressed as schema order
+  // instead of prose instructions (which structured output can't rely on
+  // the model to actually follow in sequence otherwise).
+  visualEstimate: z
+    .string()
+    .describe(
+      "อธิบายสั้น ๆ ก่อนตัดสินใจตัวเลข: ส่วนประกอบหลักที่เห็นในจาน/แก้ว, วิธีปรุง (ทอด/ผัด/ต้ม/นึ่ง/ย่าง/ดิบ ฯลฯ — มีผลต่อความหนาแน่นแคลอรี่มาก โดยเฉพาะน้ำมัน/ซอสที่เห็น), และเทียบขนาดกับวัตถุอ้างอิงที่เห็นในรูป (เช่น เส้นผ่านศูนย์กลางจานกินข้าวทั่วไป ~24-26ซม., ชามก๋วยเตี๋ยว ~500-600มล., ช้อนโต๊ะ ~15มล., ไข่ไก่ 1 ฟอง ~50ก., กำปั้น ~1 ถ้วยตวง, ฝ่ามือ (ไม่รวมนิ้ว) ≈ 1 ที่สำหรับเนื้อสัตว์) ถ้าไม่มีวัตถุอ้างอิงให้เทียบกับขนาดจานตามมาตรฐาน",
+    ),
+  estimatedGrams: z
+    .number()
+    .describe("น้ำหนักโดยประมาณของรายการนี้ หน่วยกรัม — ต้องสอดคล้องกับเหตุผลที่ให้ไว้ใน visualEstimate"),
   calories: z.number().describe("แคลอรี่รวมของปริมาณที่ประมาณไว้ หน่วย kcal"),
   proteinG: z.number().describe("โปรตีนรวม หน่วยกรัม"),
   carbG: z.number().describe("คาร์โบไฮเดรตรวม หน่วยกรัม"),
@@ -45,7 +62,20 @@ const FoodPhotoAnalysisSchema = z.object({
 // overestimating slightly) — kept in sync by hand since this prompt is never
 // copy-pasted by a user, so there's no shared template to drift apart from
 // the way the two AI-import prompts elsewhere in the app risk doing.
+//
+// The portion-estimation guidance below (reference objects, ingredient
+// breakdown, cooking-method effect on calorie density) was added after a
+// user asked for more accurate estimates — the single biggest source of
+// error in a photo-based estimate isn't the per-100g macro math (the model
+// already knows that well) but the *gram* guess itself, so that's the part
+// this prompt spends the most words steering.
 const PROMPT = `ดูรูปนี้แล้วระบุว่ามีอาหารหรือเครื่องดื่มอะไรบ้าง (แยกเป็นรายการถ้ามีมากกว่า 1 อย่างในรูป เช่น ข้าวกับกับข้าวหลายอย่างในจานเดียว) ประมาณน้ำหนัก (กรัม) ของแต่ละรายการ แล้วคำนวณแคลอรี่ โปรตีน คาร์บ และไขมันของปริมาณที่ประมาณนั้น
+
+วิธีประมาณน้ำหนักให้แม่นขึ้น (ทำตามลำดับนี้ในฟิลด์ visualEstimate ก่อนตอบตัวเลข):
+1. แยกส่วนประกอบของแต่ละรายการให้ละเอียด (เช่น "ข้าวผัด" มีทั้งข้าว เนื้อสัตว์ ไข่ ผัก น้ำมัน — อย่าประมาณเป็นก้อนเดียวหยาบ ๆ) แล้วกะน้ำหนักแยกส่วนก่อนรวมเป็นยอดของทั้งรายการ ถ้าเห็นน้ำมัน/ซอส/ครีมเคลือบชัดเจน ให้นับน้ำหนัก/แคลอรี่ของส่วนนั้นเพิ่มด้วย ไม่ใช่แค่ตัวอาหารหลัก
+2. สังเกตวิธีปรุง (ทอด/ผัดน้ำมันเยอะ/ต้ม/นึ่ง/ย่าง/ดิบ) เพราะมีผลต่อความหนาแน่นแคลอรี่มาก — ของทอด/ผัดน้ำมันมากมักมีแคลอรี่ต่อกรัมสูงกว่าของต้ม/นึ่งแบบเดียวกันชัดเจน
+3. เทียบขนาดกับวัตถุอ้างอิงที่เห็นในรูปเสมอถ้ามี (จาน/ชาม/ช้อน/มือ/ขวดน้ำ ฯลฯ) แทนการกะเอาจากสายตาล้วน ๆ — ใช้มาตรฐานทั่วไปถ้าไม่มีวัตถุอ้างอิงอื่น: จานกินข้าวทั่วไปเส้นผ่านศูนย์กลาง ~24-26ซม., ชามก๋วยเตี๋ยว/ซุป ~500-600มล., ช้อนโต๊ะ ~15มล., ไข่ไก่ 1 ฟอง ~50ก., 1 กำปั้น ≈ 1 ถ้วยตวง (~240มล.), ฝ่ามือไม่รวมนิ้ว ≈ เนื้อสัตว์ 1 ที่ (~85-115ก.)
+4. ถ้ามุมกล้อง/แสง/สิ่งบดบังทำให้เห็นปริมาณจริงไม่ชัด (เช่น เห็นแค่ด้านบนของชาม มองไม่เห็นก้นชาม) ให้บอกไว้ใน visualEstimate ด้วยว่าทำไมถึงไม่แน่ใจ แล้วใช้หลัก safety margin ในข้อถัดไป
 
 ถ้ารายการที่แยกไว้เป็นส่วนประกอบของอาหารจานเดียวกัน (เช่น ซุป เส้น และหมู ที่เป็นส่วนประกอบของราเมงชามเดียว) ให้ตั้งชื่อรวมของจานนั้นไว้ที่ dishName ด้วย (เช่น "ทงคตสึราเมง") — ใส่ null ถ้ามีรายการเดียว หรือถ้าในรูปมีอาหาร/เครื่องดื่มหลายอย่างที่ไม่ได้นับเป็นจานเดียวกัน
 
@@ -96,9 +126,23 @@ export async function analyzeFoodPhoto(
   const client = new Anthropic();
   const response = await client.messages.parse({
     model: MODEL,
-    max_tokens: 2048,
+    // Was 2048 — the new visualEstimate field (per-item reasoning text, see
+    // FoodPhotoItemSchema above) adds real output length for photos with
+    // several items, and "medium" effort (below) also tends to think a bit
+    // longer before answering. Keep headroom so a busy multi-item photo
+    // doesn't get cut off mid-item.
+    max_tokens: 4096,
     output_config: {
-      effort: "low", // simple extraction task — low effort is the cost/quality sweet spot per the model's own guidance
+      // Was "low" (an explicit cost-saving step below this model's own
+      // documented default of "medium"). A user asked for more accurate
+      // estimates, so this trades a small per-photo cost increase (still a
+      // Haiku-tier call) for the model's default reasoning depth instead of
+      // a deliberately reduced one — combined with the portion-estimation
+      // guidance in PROMPT and the visualEstimate reasoning field, this is
+      // the accuracy lever that's actually worth spending on here; swapping
+      // to a bigger model would cost much more per photo for a smaller
+      // marginal gain on what is fundamentally a portion-size guessing task.
+      effort: "medium",
       format: zodOutputFormat(FoodPhotoAnalysisSchema),
     },
     messages: [
