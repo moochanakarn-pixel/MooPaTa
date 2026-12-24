@@ -126,12 +126,22 @@ export async function analyzeFoodPhoto(
   const client = new Anthropic();
   const response = await client.messages.parse({
     model: MODEL,
-    // Was 2048 — the new visualEstimate field (per-item reasoning text, see
-    // FoodPhotoItemSchema above) adds real output length for photos with
-    // several items, and "medium" effort (below) also tends to think a bit
-    // longer before answering. Keep headroom so a busy multi-item photo
-    // doesn't get cut off mid-item.
-    max_tokens: 4096,
+    // Was 2048, then 4096 — still too tight. Claude Haiku 5.5 runs adaptive
+    // thinking by default, and `effort` (raised to "medium" below) directly
+    // controls how much it thinks — those thinking tokens count against
+    // max_tokens the same as the visible output does. Stacking a higher
+    // effort *and* the new visualEstimate reasoning field (longer per-item
+    // output) on top of the old 2048/4096 budget risks truncating mid-item
+    // on a busy multi-item photo, which fails the whole request outright
+    // (`client.messages.parse()` can't produce `parsed_output` from a
+    // half-written JSON object, so `analyzeFoodPhoto` throws `parse_failed`
+    // instead of just returning a slightly-off estimate — a correctness
+    // regression, not just a quality one). Raising the cap costs nothing
+    // extra unless it's actually used — this is a ceiling, not a spend —
+    // so there's no reason to keep it tight; 16000 matches this app's own
+    // documented default for a non-streaming request with no hard reason
+    // to go lower.
+    max_tokens: 16000,
     output_config: {
       // Was "low" (an explicit cost-saving step below this model's own
       // documented default of "medium"). A user asked for more accurate
