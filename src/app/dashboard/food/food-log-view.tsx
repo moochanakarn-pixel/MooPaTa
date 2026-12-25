@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -120,6 +120,7 @@ export function FoodLogView({
   isToday,
   healthFlags,
   mealTemplates,
+  autoOpenPhoto = false,
 }: {
   todayLogs: TodayLogEntry[];
   personalFoods: PersonalFood[];
@@ -128,6 +129,13 @@ export function FoodLogView({
   isToday: boolean;
   healthFlags: HealthFlags;
   mealTemplates: MealTemplateSummary[];
+  // Set from the bottom-nav's [+] sheet (?quick=photo) — same deep-link
+  // pattern as ProgressPhotosCard/BodyCompositionCard's autoOpenAngle/
+  // autoOpen on the nutrition page. Without this, the fastest path to the
+  // photo-AI feature (flagged as the most-used one) was: tap this sheet,
+  // tap "เพิ่มอาหาร" (which just lands here, not a photo flow), then scroll
+  // past the water card and the whole calorie ring to find the button.
+  autoOpenPhoto?: boolean;
 }) {
   const t = useTranslations("food.diary");
   const tc = useTranslations("common");
@@ -150,7 +158,14 @@ export function FoodLogView({
   const [showAdd, setShowAdd] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [showImport, setShowImport] = useState(false);
-  const [showPhotoImport, setShowPhotoImport] = useState(false);
+  const [showPhotoImport, setShowPhotoImport] = useState(autoOpenPhoto);
+  const photoImportRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (autoOpenPhoto) photoImportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Only ever meant to fire once, right after landing from the shortcut —
+    // not on every re-render this component happens to go through.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [pending, setPending] = useState<PendingFood | null>(null);
   const [customName, setCustomName] = useState("");
   const [customCalories, setCustomCalories] = useState("");
@@ -745,26 +760,20 @@ export function FoodLogView({
       </div>
 
       {showImport && <ImportMealPanel onClose={() => setShowImport(false)} viewDate={viewDate} isToday={isToday} />}
-      {showPhotoImport && <PhotoMealPanel onClose={() => setShowPhotoImport(false)} viewDate={viewDate} isToday={isToday} />}
+      {showPhotoImport && (
+        <div ref={photoImportRef}>
+          <PhotoMealPanel onClose={() => setShowPhotoImport(false)} viewDate={viewDate} isToday={isToday} />
+        </div>
+      )}
 
       {!showAdd && !showImport && !showPhotoImport ? (
         <div className="mb-6 flex flex-wrap gap-2">
+          {/* Primary + first — flagged as the most-used feature, so it gets
+              the prominent slot "เพิ่มอาหาร" used to have (see also the
+              bottom-nav [+] sheet, which now deep-links straight here). */}
           <Button
             size="lg"
             className="flex-1"
-            onClick={() => setShowAdd(true)}
-            icon={
-              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            }
-          >
-            {t("addFood")}
-          </Button>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="flex-none"
             onClick={() => setShowPhotoImport(true)}
             title={t("photoImportTitle")}
             icon={
@@ -780,6 +789,19 @@ export function FoodLogView({
             }
           >
             {t("photoImportFromAI")}
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="flex-none"
+            onClick={() => setShowAdd(true)}
+            icon={
+              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            }
+          >
+            {t("addFood")}
           </Button>
           <Button
             variant="secondary"

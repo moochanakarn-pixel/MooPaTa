@@ -69,13 +69,37 @@ const TAB_DEFS: TabDef[] = [
 ];
 
 interface QuickActionDef {
-  id: "addFood" | "logActivity" | "supplements" | "logWeight" | "progressPhoto" | "inbody";
+  id: "photoFood" | "addFood" | "logActivity" | "supplements" | "logWeight" | "progressPhoto" | "inbody";
   href: string;
   color: string;
   icon: React.ReactNode;
 }
 
 const QUICK_ACTION_DEFS: QuickActionDef[] = [
+  // Listed first (top-left — the first thing anyone sees opening this sheet)
+  // because the user flagged it as the feature used most often, and the
+  // previous order made it the slowest thing to reach: tap this [+] sheet,
+  // tap "เพิ่มอาหาร" (which just lands on the diary page, not a photo flow),
+  // then scroll past the water card and the whole calorie ring before even
+  // seeing the photo button. `?quick=photo` mirrors the same deep-link
+  // pattern progressPhoto/inbody already use for the nutrition page below —
+  // FoodLogView reads it and opens PhotoMealPanel immediately, scrolled into
+  // view, so this is now a straight 2-tap path (this sheet item, then the
+  // camera/gallery button) with no scrolling at all.
+  {
+    id: "photoFood",
+    href: "/dashboard/food?quick=photo",
+    color: "text-cyan-400",
+    icon: (
+      <path
+        d="M4 7a1 1 0 0 1 1-1h1.5l1-1.5h5l1 1.5H15a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ),
+  },
   {
     id: "addFood",
     href: "/dashboard/food",

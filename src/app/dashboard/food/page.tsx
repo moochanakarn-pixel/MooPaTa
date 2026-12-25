@@ -11,7 +11,7 @@ import { DateStrip } from "./date-strip";
 import { FoodLogView, type DailyTargets, type MealTemplateSummary, type PersonalFood, type TodayLogEntry } from "./food-log-view";
 import { WaterLogCard, type WaterLogEntry } from "./water-log-card";
 
-export default async function FoodPage({ searchParams }: { searchParams: { date?: string } }) {
+export default async function FoodPage({ searchParams }: { searchParams: { date?: string; quick?: string } }) {
   const userId = await getSessionUserId();
   if (!userId) redirect("/");
   const t = await getTranslations("food.page");
@@ -203,6 +203,7 @@ export default async function FoodPage({ searchParams }: { searchParams: { date?
           highUricAcid: user?.healthFlagHighUricAcid ?? false,
         }}
         mealTemplates={mealTemplates}
+        autoOpenPhoto={searchParams.quick === "photo"}
       />
     </main>
   );

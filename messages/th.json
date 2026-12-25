@@ -19,6 +19,7 @@
       "account": "บัญชี"
     },
     "quickActions": {
+      "photoFood": "ถ่ายรูปอาหาร (AI)",
       "addFood": "เพิ่มอาหาร",
       "logActivity": "บันทึกกิจกรรม",
       "supplements": "อาหารเสริม",

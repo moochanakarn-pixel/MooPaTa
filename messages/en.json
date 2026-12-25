@@ -19,6 +19,7 @@
       "account": "Account"
     },
     "quickActions": {
+      "photoFood": "Photo of food (AI)",
       "addFood": "Add food",
       "logActivity": "Log activity",
       "supplements": "Supplements",
