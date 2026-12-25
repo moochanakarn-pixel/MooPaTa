@@ -524,6 +524,35 @@ Strava (`Activity.provider === "STRAVA"`) ยังอยู่ครบแล�
       ปุ่มแรก/สีส้มเต็มความกว้างถูกต้องตามภาพที่ผู้ใช้ส่งมา ไม่มี horizontal overflow — `npx tsc --noEmit`,
       `npm run build`, `npm run test` (236 เทสผ่านหมด, รวม `messages.test.ts`'s key-parity check สำหรับ
       key ใหม่ `bottomNav.quickActions.photoFood`) ผ่านทั้งหมดก่อน commit
+    - **บั๊กที่พบจาก "test bug" (ผู้ใช้ขอให้ตรวจสิ่งล่าสุดที่แก้ไป) ทันทีหลัง ship ฟีเจอร์นี้: กด sheet
+      ทางลัด [+] → "ถ่ายรูปอาหาร (AI)" ตอนที่**อยู่ที่หน้าไดอารี่อยู่แล้ว**ไม่เปิดแผงถ่ายรูปเลยสักนิด
+      (URL เปลี่ยนเป็น `?quick=photo` ถูกต้อง แต่หน้าจอยังเป็นแถวปุ่มปกติ ไม่ใช่แผงถ่ายรูป)** — สถานการณ์
+      นี้เกิดขึ้นได้จริงบ่อยมาก เพราะปุ่ม [+] เป็น FAB ที่อยู่ทุกหน้าในแดชบอร์ดรวมถึงหน้าไดอารี่เอง ไม่ใช่
+      edge case แปลก ๆ — root cause: `FoodLogView`'s `useState(autoOpenPhoto)` เป็นแค่ initializer ที่
+      React อ่านค่าแค่ตอน mount ครั้งแรกเท่านั้น แต่การกด shortcut ตอนอยู่หน้าไดอารี่อยู่แล้วคือ client-side
+      navigation ไปยัง**เส้นทางเดิม**ที่ต่างแค่ query string (`/dashboard/food` → `/dashboard/food?quick=
+      photo`) ซึ่ง Next.js App Router ใช้ component instance เดิมต่อ ไม่ remount ใหม่ — prop ใหม่ส่งเข้ามา
+      ถึงจริงแต่ initializer ไม่ถูกเรียกซ้ำ ค่า `showPhotoImport` เลยค้างที่ `false` เดิม — `useEffect` คู่กัน
+      ที่ทำแค่ `scrollIntoView` ก็มี deps array เป็น `[]` (ตั้งใจ "fire ครั้งเดียวตอน mount") เลยไม่ re-fire
+      ตอน prop เปลี่ยนด้วยเช่นกัน — แก้โดยเปลี่ยน deps จาก `[]` เป็น `[autoOpenPhoto]` แล้วย้าย
+      `setShowPhotoImport(true)` เข้าไปในตัว effect เอง (ไม่ใช่พึ่ง initializer อย่างเดียว) — ตอนนี้ effect
+      re-fire ทุกครั้งที่ `autoOpenPhoto` เปลี่ยนจาก false→true (ทั้ง mount ครั้งแรกที่มาจาก full navigation
+      และตอน re-navigate มาจากหน้าเดิม) โดยไม่กระทบพฤติกรรมเดิมตอนเป็น full navigation เลย (เทียบ
+      `effect` เดิม: รันครั้งเดียวตอน mount ด้วย `autoOpenPhoto` เป็น `true` อยู่แล้ว ผลเหมือนเดิมทุกประการ)
+      — **grep หา pattern เดียวกันทั้งโปรเจกต์พบว่า `ProgressPhotosCard`'s `autoOpenAngle` (`?quick=photo`
+      ของหน้าเชิงลึก) กับ `BodyCompositionCard`'s `autoOpen` (`?quick=inbody`) เป็นต้นแบบที่ฟีเจอร์นี้
+      copy pattern มา และมีบั๊กคลาสเดียวกันนี้ติดมาด้วยทั้งคู่ ไม่ใช่บั๊กใหม่ที่เพิ่งเกิดจากฟีเจอร์นี้เลย**
+      (ทั้งสองไฟล์มี `useEffect(() => {...}, [])` เดียวกันเป๊ะ) — แก้ทั้ง 3 จุดด้วย pattern เดียวกัน
+      (`[autoOpenAngle]`/`[autoOpen]` ตามลำดับ, ย้าย `setCameraAngle`/`setShowForm` เข้า effect) —
+      ทดสอบจริงด้วย Playwright ทั้ง 3 จุด โดยเฉพาะ `BodyCompositionCard` ต้อง seed
+      `BodyCompositionLog` ไว้ 1 แถวก่อน (ไม่งั้น `showForm`'s default `entries.length === 0` จะเปิดฟอร์ม
+      อยู่แล้วโดยไม่เกี่ยวกับ `autoOpen` เลย ทำให้เทสเดิมเป็น false-positive) ยืนยัน: (1) อยู่หน้าไดอารี่
+      แล้วกด [+]→shortcut เปิดแผงถ่ายรูปถูกต้องแล้ว (ก่อนแก้: ไม่เปิดเลย), (2) regression-check เส้นทางเดิม
+      จาก `/dashboard` (full navigation) ยังเปิด+เลื่อนจอถูกต้องเหมือนเดิม, (3) `/dashboard/food` เปล่า
+      (ไม่มี `?quick=`) ยังไม่เปิดเองเหมือนเดิม (ไม่กระทบ), (4) อยู่หน้าเชิงลึกแล้วกด [+]→"ถ่ายรูปติดตาม
+      รูปร่าง" เปิดกล้อง pose-guide ถูกต้อง, (5) อยู่หน้าเชิงลึกแล้วกด [+]→"บันทึกผลตรวจ InBody" (กรณีที่
+      seed entry ไว้แล้วฟอร์มควรยุบอยู่ก่อน) เปิดฟอร์มถูกต้อง — `npx tsc --noEmit`, `npm run build`,
+      `npm run test` (236 เทสผ่านหมด) ผ่านทั้งหมดก่อน commit
 - **แถวกลุ่มที่ยุบไว้ (เช่น "ข้าวปลานึ่ง · 3 รายการ · 813 kcal") โชว์สรุป p/c/f ต่อท้ายด้วยแล้ว** —
   ผู้ใช้ขอหลังเห็นว่าแถวกลุ่มมีแค่แคลอรี่รวม ไม่มีแมโครให้ดูก่อนกดขยายแบบที่แถวอาหารเดี่ยวมี (`macroPerGrams`
   format "Np/Nc/Nf" เดียวกัน) — เพิ่ม `groupProteinG`/`groupCarbG`/`groupFatG` (reduce จาก `row.entries`

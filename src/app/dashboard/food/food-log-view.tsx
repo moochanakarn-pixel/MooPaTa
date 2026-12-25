@@ -161,11 +161,18 @@ export function FoodLogView({
   const [showPhotoImport, setShowPhotoImport] = useState(autoOpenPhoto);
   const photoImportRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (autoOpenPhoto) photoImportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Only ever meant to fire once, right after landing from the shortcut —
-    // not on every re-render this component happens to go through.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (autoOpenPhoto) {
+      setShowPhotoImport(true);
+      photoImportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    // Depends on autoOpenPhoto (not []) because tapping the [+] sheet's
+    // shortcut while already on this page is a same-route navigation
+    // (/dashboard/food -> /dashboard/food?quick=photo) that Next.js reuses
+    // this component instance for instead of remounting it — the
+    // useState(autoOpenPhoto) initializer above only ever sees the prop's
+    // value at first mount, so without this the panel silently failed to
+    // open on that (very reachable, since the FAB is global) path.
+  }, [autoOpenPhoto]);
   const [pending, setPending] = useState<PendingFood | null>(null);
   const [customName, setCustomName] = useState("");
   const [customCalories, setCustomCalories] = useState("");

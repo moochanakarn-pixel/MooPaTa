@@ -52,10 +52,17 @@ export function ProgressPhotosCard({
   const fileInputs = useRef<Partial<Record<PhotoAngle, HTMLInputElement | null>>>({});
 
   useEffect(() => {
-    if (autoOpenAngle) cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Only ever meant to fire once, right after landing from the shortcut.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (autoOpenAngle) {
+      setCameraAngle(autoOpenAngle);
+      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    // Depends on autoOpenAngle (not []): tapping this shortcut while
+    // already on this page is a same-route navigation that Next.js reuses
+    // this component instance for instead of remounting it, so the
+    // useState(autoOpenAngle) initializer above only ever sees the prop's
+    // value at first mount — found via the identical bug in food-log-view.tsx's
+    // copy of this exact pattern (see its comment for the full story).
+  }, [autoOpenAngle]);
 
   async function handleFile(angle: PhotoAngle, file: File) {
     setError(null);

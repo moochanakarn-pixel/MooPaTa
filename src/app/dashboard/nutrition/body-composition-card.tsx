@@ -77,11 +77,17 @@ export function BodyCompositionCard({
   const [showForm, setShowForm] = useState(entries.length === 0 || autoOpen);
 
   useEffect(() => {
-    if (autoOpen) cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Only ever meant to fire once, right after landing from the shortcut —
-    // not on every re-render this component happens to go through.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (autoOpen) {
+      setShowForm(true);
+      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    // Depends on autoOpen (not []): tapping this shortcut while already on
+    // this page is a same-route navigation that Next.js reuses this
+    // component instance for instead of remounting it, so the
+    // useState(autoOpen) initializer above only ever sees the prop's value
+    // at first mount — found via the identical bug in food-log-view.tsx's
+    // copy of this exact pattern (see its comment for the full story).
+  }, [autoOpen]);
   const [weightKg, setWeightKg] = useState("");
   const [bodyFatPercent, setBodyFatPercent] = useState("");
   const [skeletalMuscleMassKg, setSkeletalMuscleMassKg] = useState("");
